@@ -19,7 +19,7 @@ $pdo->exec(
     "CREATE TABLE IF NOT EXISTS tentatives_connexion (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         email TEXT NOT NULL,
-        ip_address TEXT NOT NULL,
+        ip TEXT NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )"
 );

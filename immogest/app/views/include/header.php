@@ -9,6 +9,17 @@
 <body>
     <header class="site-header">
         <a class="logo" href="/">ImmoGest</a>
+        <nav class="navigation">
+            <?php if (isset($_SESSION['user'])): ?>
+                <span><?= e($_SESSION['user']['nom']) ?></span>
+                <form action="/deconnexion" method="post">
+                    <button class="lien-navigation" type="submit">Déconnexion</button>
+                </form>
+            <?php else: ?>
+                <a href="/connexion">Connexion</a>
+                <a href="/inscription">Inscription</a>
+            <?php endif; ?>
+        </nav>
     </header>
     <main class="contenu">
         <?php require __DIR__ . '/flash.php'; ?>

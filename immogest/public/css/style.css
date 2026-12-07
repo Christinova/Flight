@@ -13,6 +13,9 @@ body {
 }
 
 .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 1rem 2rem;
     background: #1e2a78;
 }
@@ -24,10 +27,71 @@ body {
     text-decoration: none;
 }
 
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+}
+
+.navigation a,
+.lien-navigation {
+    color: #fff;
+    font: inherit;
+}
+
+.navigation form {
+    margin: 0;
+}
+
+.lien-navigation {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
 .contenu {
     width: min(100% - 2rem, 960px);
     margin: 2rem auto;
     flex: 1;
+}
+
+.formulaire {
+    max-width: 480px;
+    padding: 1.5rem;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.champ {
+    margin-bottom: 1rem;
+}
+
+.champ label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+
+.champ input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.bouton {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    background: #1e2a78;
+    font: inherit;
+    cursor: pointer;
 }
 
 .alert {
