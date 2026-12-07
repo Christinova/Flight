@@ -1,37 +1,31 @@
 <?php
-// Échappe le texte pour éviter les failles XSS
-function e(?string $texte): string
+
+function e(mixed $value): string
 {
-    return htmlspecialchars($texte ?? '', ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-// Rôle de l'utilisateur connecté (null si visiteur)
-function currentRole(): ?string
+function formatPrice(int|float $price): string
 {
-    return $_SESSION['user']['role'] ?? null;
+    return number_format($price, 2, ',', ' ') . ' €';
 }
 
-// Message affiché une seule fois à la prochaine page ('succes' ou 'erreur')
-function flash(string $type, string $message): void
+function setFlash(string $type, string $message): void
 {
-    $_SESSION['flashes'][] = ['type' => $type, 'message' => $message];
+    $_SESSION['flash'] = [
+        'type' => $type,
+        'message' => $message,
+    ];
 }
 
-function pullFlashes(): array
+function getFlash(): ?array
 {
-    $flashes = $_SESSION['flashes'] ?? [];
-    unset($_SESSION['flashes']);
-    return $flashes;
-}
+    if (!isset($_SESSION['flash'])) {
+        return null;
+    }
 
-// Affiche une vue dans le layout commun
-function render(string $vue, array $data = [], int $status = 200): void
-{
-    Flight::response()->status($status);
-    extract($data);
-    $titre = $titre ?? 'ImmoGest';
-    require __DIR__ . '/../views/include/header.php';
-    require __DIR__ . '/../views/include/flash.php';
-    require __DIR__ . "/../views/pages/$vue.php";
-    require __DIR__ . '/../views/include/footer.php';
+    $flash = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+
+    return $flash;
 }
