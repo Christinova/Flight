@@ -1,0 +1,6 @@
+{
+    "name": "vous/taskflow",
+    "require": {
+        "flightphp/core": "^3.19"
+    }
+}
