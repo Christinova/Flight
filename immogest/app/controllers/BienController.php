@@ -1,114 +1,53 @@
 <?php
-
-require_once __DIR__ . '/../models/BienModel.php';
-
 class BienController
 {
-    private const ITEMS_PER_PAGE = 10;
-    private const STATUSES = ['disponible', 'reserve', 'vendu'];
-    private const SORTS = ['titre', 'type', 'ville', 'statut', 'surface', 'prix', 'created_at'];
+    private const PAR_PAGE = 10;
+
+    private function param(string $nom): string
+    {
+        $valeur = $_GET[$nom] ?? '';
+        return is_string($valeur) ? trim($valeur) : '';
+    }
 
     public function index(): void
     {
-        $invalid = false;
-        $filters = [
-            'q' => '',
-            'type_id' => null,
-            'statut' => '',
+        $f = [
+            'q'      => mb_substr($this->param('q'), 0, 100),
+            'type'   => max(0, (int) $this->param('type')),
+            'statut' => $this->param('statut'),
+            'tri'    => $this->param('tri') ?: 'date',
+            'sens'   => $this->param('sens') ?: 'desc',
         ];
 
-        if (array_key_exists('q', $_GET)) {
-            if (!is_string($_GET['q']) || strlen($_GET['q']) > 120) {
-                $invalid = true;
-            } else {
-                $filters['q'] = trim($_GET['q']);
-            }
+        if (!isset(BienModel::STATUTS[$f['statut']])) {
+            $f['statut'] = '';
+        }
+        if (!isset(BienModel::TRIS[$f['tri']])) {
+            $f['tri'] = 'date';
+        }
+        if (!in_array($f['sens'], ['asc', 'desc'], true)) {
+            $f['sens'] = 'desc';
         }
 
-        $types = BienModel::types();
-        if (array_key_exists('type', $_GET) && $_GET['type'] !== '') {
-            $typeId = is_string($_GET['type'])
-                ? filter_var($_GET['type'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-                : false;
-            $knownTypeIds = array_map('intval', array_column($types, 'id'));
-            if ($typeId === false || !in_array($typeId, $knownTypeIds, true)) {
-                $invalid = true;
-            } else {
-                $filters['type_id'] = $typeId;
-            }
-        }
+        $estAdmin = currentRole() === 'admin';
+        $userId = $estAdmin ? null : (int) $_SESSION['user']['id'];
 
-        if (array_key_exists('statut', $_GET) && $_GET['statut'] !== '') {
-            if (!is_string($_GET['statut']) || !in_array($_GET['statut'], self::STATUSES, true)) {
-                $invalid = true;
-            } else {
-                $filters['statut'] = $_GET['statut'];
-            }
-        }
+        $biens = new BienModel();
+        $total = $biens->compter($f, $userId);
+        $pages = max(1, (int) ceil($total / self::PAR_PAGE));
+        $page = min(max(1, (int) $this->param('page')), $pages);
+        $f['page'] = $page;
 
-        $sort = $_GET['tri'] ?? 'created_at';
-        if (!is_string($sort) || !in_array($sort, self::SORTS, true)) {
-            $sort = 'created_at';
-            $invalid = true;
-        }
-
-        $direction = $_GET['sens'] ?? 'desc';
-        if (!is_string($direction) || !in_array(strtolower($direction), ['asc', 'desc'], true)) {
-            $direction = 'desc';
-            $invalid = true;
-        } else {
-            $direction = strtolower($direction);
-        }
-
-        $page = 1;
-        if (array_key_exists('page', $_GET)) {
-            $parsedPage = is_string($_GET['page'])
-                ? filter_var($_GET['page'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
-                : false;
-            if ($parsedPage === false) {
-                $invalid = true;
-            } else {
-                $page = $parsedPage;
-            }
-        }
-
-        if ($invalid) {
-            setFlash('warning', 'Certains paramètres invalides ont été ignorés.');
-        }
-
-        $userId = (int) $_SESSION['user']['id'];
-        $isAdmin = $_SESSION['user']['role'] === 'admin';
-        $total = BienModel::count($filters, $userId, $isAdmin);
-        $totalPages = max(1, (int) ceil($total / self::ITEMS_PER_PAGE));
-        if ($page > $totalPages) {
-            $page = $totalPages;
-        }
-
-        $unfilteredTotal = $filters['q'] === '' && $filters['type_id'] === null && $filters['statut'] === ''
-            ? $total
-            : BienModel::count(['q' => '', 'type_id' => null, 'statut' => ''], $userId, $isAdmin);
-        $biens = BienModel::getAll(
-            $filters,
-            $userId,
-            $isAdmin,
-            $sort,
-            $direction,
-            self::ITEMS_PER_PAGE,
-            ($page - 1) * self::ITEMS_PER_PAGE
-        );
-
-        Flight::render('pages/biens', [
-            'titre' => 'Liste des biens',
-            'biens' => $biens,
-            'types' => $types,
-            'filters' => $filters,
-            'selectedType' => $filters['type_id'],
-            'sort' => $sort,
-            'direction' => $direction,
-            'page' => $page,
-            'total' => $total,
-            'totalPages' => $totalPages,
-            'unfilteredTotal' => $unfilteredTotal,
+        render('biens', [
+            'titre'    => $estAdmin ? 'Tous les biens' : 'Mes biens',
+            'liste'    => $biens->lister($f, $userId, $page, self::PAR_PAGE),
+            'f'        => $f,
+            'total'    => $total,
+            'page'     => $page,
+            'pages'    => $pages,
+            'types'    => $biens->types(),
+            'statuts'  => BienModel::STATUTS,
+            'estAdmin' => $estAdmin,
         ]);
     }
 }

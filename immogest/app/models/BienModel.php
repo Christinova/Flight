@@ -1,186 +1,317 @@
 <?php
-
-require_once __DIR__ . '/Database.php';
-
 class BienModel
 {
-    private const SORT_COLUMNS = [
-        'titre' => 'b.titre',
-        'type' => 't.nom',
-        'ville' => 'b.ville',
-        'statut' => 'b.statut',
-        'surface' => 'b.surface',
-        'prix' => 'b.prix',
-        'created_at' => 'b.created_at',
+    public const STATUTS = [
+        'disponible' => 'Disponible',
+        'reserve'    => 'Réservé',
+        'vendu'      => 'Vendu',
     ];
 
-    public static function types(): array
-    {
-        $stmt = Database::getConnection()->query(
-            'SELECT id, nom FROM types_bien ORDER BY nom'
-        );
+    public const TRIS = [
+        'titre'   => 'b.titre',
+        'type'    => 't.nom',
+        'ville'   => 'b.ville',
+        'surface' => 'b.surface',
+        'prix'    => 'b.prix',
+        'statut'  => 'b.statut',
+        'date'    => 'b.created_at',
+    ];
 
-        return $stmt->fetchAll();
+    public function types(): array
+    {
+        return Database::pdo()
+            ->query('SELECT id, nom FROM types_bien ORDER BY nom')
+            ->fetchAll();
     }
 
-    public static function count(array $filters, int $userId, bool $isAdmin): int
+    private function conditions(array $f, ?int $userId): array
     {
-        [$where, $parameters] = self::buildWhere($filters, $userId, $isAdmin);
-        $stmt = Database::getConnection()->prepare(
-            'SELECT COUNT(*)
-             FROM biens b
-             WHERE ' . implode(' AND ', $where)
-        );
-        self::bind($stmt, $parameters);
-        $stmt->execute();
+        $sql = ' WHERE b.deleted_at IS NULL';
+        $params = [];
 
+        if ($userId !== null) {
+            $sql .= ' AND b.user_id = ?';
+            $params[] = $userId;
+        }
+
+        if ($f['q'] !== '') {
+            $like = '%' . addcslashes($f['q'], '%_\\') . '%';
+            $sql .= " AND (b.titre LIKE ? ESCAPE '\\' OR b.ville LIKE ? ESCAPE '\\' OR b.adresse LIKE ? ESCAPE '\\')";
+            array_push($params, $like, $like, $like);
+        }
+
+        if ($f['type'] > 0) {
+            $sql .= ' AND b.type_id = ?';
+            $params[] = $f['type'];
+        }
+
+        if ($f['statut'] !== '') {
+            $sql .= ' AND b.statut = ?';
+            $params[] = $f['statut'];
+        }
+
+        return [$sql, $params];
+    }
+
+    public function compter(array $f, ?int $userId): int
+    {
+        [$where, $params] = $this->conditions($f, $userId);
+        $stmt = Database::pdo()->prepare('SELECT COUNT(*) FROM biens b' . $where);
+        $stmt->execute($params);
         return (int) $stmt->fetchColumn();
     }
 
-    public static function getAll(
-        array $filters,
-        int $userId,
-        bool $isAdmin,
-        string $sort,
-        string $direction,
-        int $limit,
-        int $offset
-    ): array {
-        [$where, $parameters] = self::buildWhere($filters, $userId, $isAdmin);
-        $sortColumn = self::SORT_COLUMNS[$sort] ?? self::SORT_COLUMNS['created_at'];
-        $sortDirection = strtolower($direction) === 'asc' ? 'ASC' : 'DESC';
+    public function lister(array $f, ?int $userId, int $page, int $parPage): array
+    {
+        [$where, $params] = $this->conditions($f, $userId);
 
-        $stmt = Database::getConnection()->prepare(
-            'SELECT b.id, b.titre, b.ville, b.surface, b.prix, b.statut,
-                    b.created_at, t.nom AS type
-             FROM biens b
-             JOIN types_bien t ON t.id = b.type_id
-             WHERE ' . implode(' AND ', $where) . "
-             ORDER BY $sortColumn $sortDirection, b.id DESC
-             LIMIT :limit OFFSET :offset"
-        );
-        self::bind($stmt, $parameters);
-        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
+        $colonne = self::TRIS[$f['tri']];
+        $sens = $f['sens'] === 'desc' ? 'DESC' : 'ASC';
+        $limite = max(1, $parPage);
+        $decalage = (max(1, $page) - 1) * $limite;
 
+        $sql = 'SELECT b.*, t.nom AS type_nom, u.nom AS agent_nom
+                FROM biens b
+                JOIN types_bien t ON t.id = b.type_id
+                JOIN users u ON u.id = b.user_id'
+             . $where
+             . " ORDER BY $colonne $sens, b.id DESC LIMIT $limite OFFSET $decalage";
+
+        $stmt = Database::pdo()->prepare($sql);
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 
-    public static function findById(int $id, int $userId, bool $isAdmin): ?array
+    public function trouver(int $id): ?array
     {
-        $sql = 'SELECT b.id, b.titre, b.description, b.statut, b.prix,
-                       b.surface, b.adresse, b.ville, b.created_at, t.nom AS type
-                FROM biens b
-                JOIN types_bien t ON t.id = b.type_id
-                WHERE b.id = :id AND b.deleted_at IS NULL';
-        $parameters = ['id' => $id];
-
-        if (!$isAdmin) {
-            $sql .= ' AND b.user_id = :user_id';
-            $parameters['user_id'] = $userId;
-        }
-
-        $stmt = Database::getConnection()->prepare($sql);
-        $stmt->execute($parameters);
-        $bien = $stmt->fetch();
-
-        return $bien === false ? null : $bien;
-    }
-
-    public static function findForEdit(int $id, int $userId, bool $isAdmin): ?array
-    {
-        $sql = 'SELECT id, type_id, titre, description, statut, prix, surface, adresse, ville
-                FROM biens
-                WHERE id = :id AND deleted_at IS NULL';
-        $parameters = ['id' => $id];
-
-        if (!$isAdmin) {
-            $sql .= ' AND user_id = :user_id';
-            $parameters['user_id'] = $userId;
-        }
-
-        $stmt = Database::getConnection()->prepare($sql);
-        $stmt->execute($parameters);
-        $bien = $stmt->fetch();
-
-        return $bien === false ? null : $bien;
-    }
-
-    public static function create(array $data, int $userId): int
-    {
-        $stmt = Database::getConnection()->prepare(
-            'INSERT INTO biens (user_id, type_id, titre, description, statut, prix, surface, adresse, ville)
-             VALUES (:user_id, :type_id, :titre, :description, :statut, :prix, :surface, :adresse, :ville)'
+        $stmt = Database::pdo()->prepare(
+            'SELECT b.*, t.nom AS type_nom
+             FROM biens b JOIN types_bien t ON t.id = b.type_id
+             WHERE b.id = ? AND b.deleted_at IS NULL'
         );
-        $stmt->execute($data + ['user_id' => $userId]);
-
-        return (int) Database::getConnection()->lastInsertId();
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
     }
 
-    public static function update(int $id, array $data, int $userId, bool $isAdmin): bool
+    public function typeExiste(int $id): bool
     {
-        $sql = 'UPDATE biens
-                SET type_id = :type_id, titre = :titre, description = :description,
-                    statut = :statut, prix = :prix, surface = :surface,
-                    adresse = :adresse, ville = :ville, updated_at = CURRENT_TIMESTAMP
-                WHERE id = :id AND deleted_at IS NULL';
-        $parameters = $data + ['id' => $id];
-
-        if (!$isAdmin) {
-            $sql .= ' AND user_id = :user_id';
-            $parameters['user_id'] = $userId;
-        }
-
-        $stmt = Database::getConnection()->prepare($sql);
-        $stmt->execute($parameters);
-
-        return $stmt->rowCount() > 0;
+        $stmt = Database::pdo()->prepare('SELECT 1 FROM types_bien WHERE id = ?');
+        $stmt->execute([$id]);
+        return (bool) $stmt->fetchColumn();
     }
 
-    private static function buildWhere(array $filters, int $userId, bool $isAdmin): array
+    public function creer(array $d, int $userId): int
     {
-        $where = ['b.deleted_at IS NULL'];
-        $parameters = [];
-
-        if (!$isAdmin) {
-            $where[] = 'b.user_id = :user_id';
-            $parameters['user_id'] = $userId;
-        }
-
-        if (($filters['q'] ?? '') !== '') {
-            $query = str_replace(
-                ['\\', '%', '_'],
-                ['\\\\', '\\%', '\\_'],
-                $filters['q']
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                'INSERT INTO biens (user_id, type_id, titre, adresse, ville, surface, prix, statut)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             );
-            $pattern = '%' . $query . '%';
-            $where[] = "(b.titre LIKE :q_titre ESCAPE char(92)
-                         OR b.ville LIKE :q_ville ESCAPE char(92)
-                         OR b.adresse LIKE :q_adresse ESCAPE char(92))";
-            $parameters['q_titre'] = $pattern;
-            $parameters['q_ville'] = $pattern;
-            $parameters['q_adresse'] = $pattern;
+            $stmt->execute([
+                $userId, $d['type_id'], $d['titre'], $d['adresse'],
+                $d['ville'], $d['surface'], $d['prix'], $d['statut'],
+            ]);
+            $id = (int) $pdo->lastInsertId();
+            $this->noterStatut($id, null, $d['statut'], $userId);
+            $pdo->commit();
+            return $id;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
-
-        if (($filters['type_id'] ?? null) !== null) {
-            $where[] = 'b.type_id = :type_id';
-            $parameters['type_id'] = $filters['type_id'];
-        }
-
-        if (($filters['statut'] ?? '') !== '') {
-            $where[] = 'b.statut = :statut';
-            $parameters['statut'] = $filters['statut'];
-        }
-
-        return [$where, $parameters];
     }
 
-    private static function bind(\PDOStatement $stmt, array $parameters): void
+    public function modifier(int $id, int $userId, array $d): bool
     {
-        foreach ($parameters as $name => $value) {
-            $type = is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR;
-            $stmt->bindValue(':' . $name, $value, $type);
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $lecture = $pdo->prepare(
+                'SELECT statut FROM biens WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            );
+            $lecture->execute([$id, $userId]);
+            $ancienStatut = $lecture->fetchColumn();
+
+            if ($ancienStatut === false) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            $stmt = $pdo->prepare(
+                'UPDATE biens
+                 SET type_id = ?, titre = ?, adresse = ?, ville = ?, surface = ?, prix = ?, statut = ?,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            );
+            $stmt->execute([
+                $d['type_id'], $d['titre'], $d['adresse'], $d['ville'],
+                $d['surface'], $d['prix'], $d['statut'], $id, $userId,
+            ]);
+
+            if ($ancienStatut !== $d['statut']) {
+                $this->noterStatut($id, $ancienStatut, $d['statut'], $userId);
+            }
+
+            $pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
+    }
+
+    private function noterStatut(int $bienId, ?string $ancien, string $nouveau, int $userId): void
+    {
+        $stmt = Database::pdo()->prepare(
+            'INSERT INTO historique_statuts (bien_id, ancien_statut, nouveau_statut, user_id)
+             VALUES (?, ?, ?, ?)'
+        );
+        $stmt->execute([$bienId, $ancien, $nouveau, $userId]);
+    }
+
+    public function trouverDetail(int $id): ?array
+    {
+        $stmt = Database::pdo()->prepare(
+            'SELECT b.*, t.nom AS type_nom, u.nom AS agent_nom
+             FROM biens b
+             JOIN types_bien t ON t.id = b.type_id
+             JOIN users u ON u.id = b.user_id
+             WHERE b.id = ? AND b.deleted_at IS NULL'
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function historique(int $bienId): array
+    {
+        $stmt = Database::pdo()->prepare(
+            'SELECT h.ancien_statut, h.nouveau_statut, h.created_at, u.nom AS auteur
+             FROM historique_statuts h
+             JOIN users u ON u.id = h.user_id
+             WHERE h.bien_id = ?
+             ORDER BY h.id DESC'
+        );
+        $stmt->execute([$bienId]);
+        return $stmt->fetchAll();
+    }
+
+    private function transaction(callable $travail)
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $resultat = $travail($pdo);
+            $pdo->commit();
+            return $resultat;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function trouverPourSuppression(int $id, int $userId, bool $dansCorbeille): ?array
+    {
+        $etat = $dansCorbeille ? 'IS NOT NULL' : 'IS NULL';
+        $stmt = Database::pdo()->prepare(
+            "SELECT id, titre, ville FROM biens WHERE id = ? AND user_id = ? AND deleted_at $etat"
+        );
+        $stmt->execute([$id, $userId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    public function mettreALaCorbeille(int $id, int $userId): ?string
+    {
+        return $this->transaction(function (PDO $pdo) use ($id, $userId) {
+            $lecture = $pdo->prepare(
+                'SELECT titre FROM biens WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            );
+            $lecture->execute([$id, $userId]);
+            $titre = $lecture->fetchColumn();
+            if ($titre === false) {
+                return null;
+            }
+
+            $pdo->prepare(
+                'UPDATE biens SET deleted_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            )->execute([$id, $userId]);
+
+            JournalModel::noter($userId, 'bien_supprime', $id, $titre);
+            return $titre;
+        });
+    }
+
+    public function restaurer(int $id, int $userId): ?string
+    {
+        return $this->transaction(function (PDO $pdo) use ($id, $userId) {
+            $lecture = $pdo->prepare(
+                'SELECT titre FROM biens WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL'
+            );
+            $lecture->execute([$id, $userId]);
+            $titre = $lecture->fetchColumn();
+            if ($titre === false) {
+                return null;
+            }
+
+            $pdo->prepare(
+                'UPDATE biens SET deleted_at = NULL
+                 WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL'
+            )->execute([$id, $userId]);
+
+            JournalModel::noter($userId, 'bien_restaure', $id, $titre);
+            return $titre;
+        });
+    }
+
+    public function supprimerDefinitivement(int $id, int $userId): ?string
+    {
+        return $this->transaction(function (PDO $pdo) use ($id, $userId) {
+            $lecture = $pdo->prepare(
+                'SELECT titre FROM biens WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL'
+            );
+            $lecture->execute([$id, $userId]);
+            $titre = $lecture->fetchColumn();
+            if ($titre === false) {
+                return null;
+            }
+
+            $pdo->prepare('DELETE FROM historique_statuts WHERE bien_id = ?')->execute([$id]);
+            $pdo->prepare(
+                'DELETE FROM biens WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL'
+            )->execute([$id, $userId]);
+
+            JournalModel::noter($userId, 'bien_supprime_definitivement', $id, $titre);
+            return $titre;
+        });
+    }
+
+    public function corbeille(int $userId): array
+    {
+        $stmt = Database::pdo()->prepare(
+            'SELECT b.id, b.titre, b.ville, b.statut, b.deleted_at, t.nom AS type_nom
+             FROM biens b JOIN types_bien t ON t.id = b.type_id
+             WHERE b.user_id = ? AND b.deleted_at IS NOT NULL
+             ORDER BY b.deleted_at DESC, b.id DESC
+             LIMIT 100'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    public function compterCorbeille(int $userId): int
+    {
+        $stmt = Database::pdo()->prepare(
+            'SELECT COUNT(*) FROM biens WHERE user_id = ? AND deleted_at IS NOT NULL'
+        );
+        $stmt->execute([$userId]);
+        return (int) $stmt->fetchColumn();
     }
 }

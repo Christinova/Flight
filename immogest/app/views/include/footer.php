@@ -1,6 +1,6 @@
-    </main>
-    <footer class="site-footer">
-        <p>&copy; <?= date('Y') ?> ImmoGest</p>
-    </footer>
+</main>
+<footer>
+    <p>ImmoGest, projet d'apprentissage Flight PHP</p>
+</footer>
 </body>
 </html>

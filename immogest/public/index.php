@@ -1,63 +1,120 @@
 <?php
-require __DIR__ . '/../vendor/autoload.php';
-
-require __DIR__ . '/../app/utils/functions.php';
-
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_set_cookie_params([
-        'httponly' => true,
-        'samesite' => 'Lax',
-        'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    ]);
-    session_start();
+if (PHP_SAPI === 'cli-server') {
+    $cheminDemande = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
+    $fichier = realpath(__DIR__ . $cheminDemande);
+    if ($fichier !== false && str_starts_with($fichier, __DIR__ . DIRECTORY_SEPARATOR) && is_file($fichier)) {
+        return false;
+    }
 }
 
-Flight::set('flight.views.path', __DIR__ . '/../app/views');
+// Cookie de session : inaccessible au JavaScript, non envoyé depuis un autre site
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+session_start();
+
+require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../app/utils/functions.php';
+require __DIR__ . '/../app/utils/http.php';
+
+// Expiration de la session après 30 minutes d'inactivité
+$delaiInactivite = 1800;
+if (isset($_SESSION['user'])) {
+    if (time() - ($_SESSION['derniere_activite'] ?? 0) > $delaiInactivite) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        flash('erreur', 'Votre session a expiré. Veuillez vous reconnecter.');
+    } else {
+        $_SESSION['derniere_activite'] = time();
+    }
+}
+
+// Chargement automatique des classes (un fichier = une classe)
 Flight::path(__DIR__ . '/../app/models');
 Flight::path(__DIR__ . '/../app/controllers');
 Flight::path(__DIR__ . '/../app/middlewares');
 
+// ---------- Pages publiques ----------
+
 Flight::route('GET /', function () {
-    Flight::render('pages/home', ['titre' => 'Accueil']);
-})->addMiddleware([new AuthMiddleware(false)]);
+    render('home', ['titre' => 'Accueil']);
+});
+Flight::route('GET /produits', [new ProduitController(), 'index']);
+Flight::route('GET /inscription',  [new AuthController(), 'showRegister']);
+Flight::route('POST /inscription', [new AuthController(), 'register']);
+Flight::route('GET /connexion',    [new AuthController(), 'showLogin']);
+Flight::route('POST /connexion',   [new AuthController(), 'login']);
+Flight::route('GET /deconnexion',  [new AuthController(), 'logout']);
 
-$authController = new AuthController();
-
-Flight::route('GET /inscription', [$authController, 'showRegister'])
-    ->addMiddleware([new AuthMiddleware(false)]);
-Flight::route('POST /inscription', [$authController, 'register'])
-    ->addMiddleware([new AuthMiddleware(false)]);
-Flight::route('GET /connexion', [$authController, 'showLogin'])
-    ->addMiddleware([new AuthMiddleware(false)]);
-Flight::route('POST /connexion', [$authController, 'login'])
-    ->addMiddleware([new AuthMiddleware(false)]);
-Flight::route('POST /deconnexion', [$authController, 'logout'])
-    ->addMiddleware([new AuthMiddleware(false)]);
-
-Flight::route('GET /profil', function () {
-    Flight::render('pages/profile', ['titre' => 'Mon profil']);
-})->addMiddleware([new AuthMiddleware()]);
+// ---------- Pages réservées aux personnes connectées ----------
 
 Flight::route('GET /biens', [new BienController(), 'index'])
     ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /biens/nouveau', [new BienEditionController(), 'create'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('POST /biens', [new BienEditionController(), 'store'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /biens/@id:[0-9]+/modifier', [new BienEditionController(), 'edit'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('POST /biens/@id:[0-9]+/modifier', [new BienEditionController(), 'update'])
+    ->addMiddleware([new AuthMiddleware()]);
+
 Flight::route('GET /biens/@id:[0-9]+', [new BienDetailController(), 'show'])
     ->addMiddleware([new AuthMiddleware()]);
 
-$bienEditionController = new BienEditionController();
-Flight::route('GET /biens/nouveau', [$bienEditionController, 'form'])
-    ->addMiddleware([new AuthMiddleware()]);
-Flight::route('POST /biens/nouveau', [$bienEditionController, 'save'])
-    ->addMiddleware([new AuthMiddleware()]);
-Flight::route('GET /biens/@id:[0-9]+/modifier', [$bienEditionController, 'form'])
-    ->addMiddleware([new AuthMiddleware()]);
-Flight::route('POST /biens/@id:[0-9]+/modifier', [$bienEditionController, 'save'])
+// ---------- Suppression, corbeille, restauration ----------
+
+Flight::route('GET /biens/@id:[0-9]+/supprimer', [new BienSuppressionController(), 'confirmer'])
     ->addMiddleware([new AuthMiddleware()]);
 
+Flight::route('POST /biens/@id:[0-9]+/supprimer', [new BienSuppressionController(), 'supprimer'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /corbeille', [new BienSuppressionController(), 'corbeille'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('POST /biens/@id:[0-9]+/restaurer', [new BienSuppressionController(), 'restaurer'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppressionController(), 'confirmerDefinitif'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('POST /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppressionController(), 'supprimerDefinitif'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /tableau-de-bord', function () {
+    render('bientot', [
+        'titre'   => 'Tableau de bord',
+        'message' => 'Le tableau de bord sera créé à l\'étape 10.',
+    ]);
+})->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /profil', function () {
+    render('bientot', [
+        'titre'   => 'Profil',
+        'message' => 'Le profil sera créé à l\'étape 11.',
+    ]);
+})->addMiddleware([new AuthMiddleware()]);
+
+// ---------- Pages réservées aux admins (connecté ET admin) ----------
+
 Flight::route('GET /utilisateurs', function () {
-    Flight::render('pages/utilisateurs', [
+    render('utilisateurs', [
         'titre' => 'Utilisateurs',
-        'users' => UserModel::all(),
+        'users' => (new UserModel())->all(),
     ]);
 })->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
 
+// ---------- Page 404 ----------
+
+Flight::map('notFound', function () {
+    render('404', ['titre' => 'Page introuvable'], 404);
+});
+
 Flight::start();
+

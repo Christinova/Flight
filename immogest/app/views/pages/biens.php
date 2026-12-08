@@ -1,107 +1,136 @@
 <?php
-$urlParams = [
-    'q' => $filters['q'],
-    'type' => $selectedType ?? '',
-    'statut' => $filters['statut'],
-    'tri' => $sort,
-    'sens' => $direction,
-];
-$urlFor = static function (array $changes = []) use ($urlParams): string {
-    return '/biens?' . http_build_query(array_merge($urlParams, $changes));
+$url = function (array $changes = []) use ($f): string {
+    $defaults = ['q' => '', 'type' => 0, 'statut' => '', 'tri' => 'date', 'sens' => 'desc', 'page' => 1];
+    $params = array_merge($f, $changes);
+    foreach ($defaults as $key => $value) {
+        if (($params[$key] ?? $value) === $value) {
+            unset($params[$key]);
+        }
+    }
+    return '/biens' . ($params ? '?' . http_build_query($params) : '');
 };
-$sortUrl = static function (string $column) use ($sort, $direction, $urlFor): string {
-    $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
-    return $urlFor(['tri' => $column, 'sens' => $nextDirection, 'page' => 1]);
-};
-$statusLabels = [
-    'disponible' => 'Disponible',
-    'reserve' => 'Réservé',
-    'vendu' => 'Vendu',
-];
-require __DIR__ . '/../include/header.php';
-?>
 
-<h1>Biens immobiliers</h1>
-<p><a class="bouton" href="/biens/nouveau">Ajouter un bien</a></p>
-<form class="filtres" action="/biens" method="get">
+$colonnes = [
+    'titre' => 'Titre',
+    'type' => 'Type',
+    'ville' => 'Ville',
+    'surface' => 'Surface',
+    'prix' => 'Prix',
+    'statut' => 'Statut',
+    'date' => 'Date',
+];
+$filtresActifs = $f['q'] !== '' || $f['type'] > 0 || $f['statut'] !== '';
+?>
+<nav class="ariane" aria-label="Fil d'Ariane">
+    <a href="/">Accueil</a> › <?= e($titre) ?>
+</nav>
+
+<h1><?= e($titre) ?></h1>
+
+<p><a class="bouton" href="/biens/nouveau">+ Ajouter un bien</a></p>
+
+<form method="get" action="/biens" class="filtres">
     <div class="champ">
         <label for="q">Recherche</label>
-        <input id="q" name="q" type="search" value="<?= e($filters['q']) ?>" placeholder="Titre, ville ou adresse">
+        <input type="search" id="q" name="q" maxlength="100"
+               placeholder="Titre, ville ou adresse" value="<?= e($f['q']) ?>">
     </div>
+
     <div class="champ">
         <label for="type">Type</label>
         <select id="type" name="type">
-            <option value="">Tous les types</option>
+            <option value="0">Tous les types</option>
             <?php foreach ($types as $type): ?>
-                <option value="<?= (int) $type['id'] ?>" <?= $selectedType === (int) $type['id'] ? 'selected' : '' ?>>
+                <option value="<?= (int) $type['id'] ?>" <?= $f['type'] === (int) $type['id'] ? 'selected' : '' ?>>
                     <?= e($type['nom']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
     </div>
+
     <div class="champ">
         <label for="statut">Statut</label>
         <select id="statut" name="statut">
             <option value="">Tous les statuts</option>
-            <?php foreach ($statusLabels as $value => $label): ?>
-                <option value="<?= e($value) ?>" <?= $filters['statut'] === $value ? 'selected' : '' ?>>
+            <?php foreach ($statuts as $key => $label): ?>
+                <option value="<?= e($key) ?>" <?= $f['statut'] === $key ? 'selected' : '' ?>>
                     <?= e($label) ?>
                 </option>
             <?php endforeach; ?>
         </select>
     </div>
-    <input type="hidden" name="tri" value="<?= e($sort) ?>">
-    <input type="hidden" name="sens" value="<?= e($direction) ?>">
-    <button class="bouton" type="submit">Rechercher</button>
-    <a class="bouton secondaire" href="/biens">Effacer les filtres</a>
+
+    <input type="hidden" name="tri" value="<?= e($f['tri']) ?>">
+    <input type="hidden" name="sens" value="<?= e($f['sens']) ?>">
+
+    <div>
+        <button type="submit" class="bouton">Filtrer</button>
+        <?php if ($filtresActifs): ?>
+            <a href="/biens">Réinitialiser</a>
+        <?php endif; ?>
+    </div>
 </form>
 
 <?php if ($total === 0): ?>
     <div class="vide">
-        <p><?= $unfilteredTotal === 0
-            ? 'Aucun bien n’est enregistré pour votre compte.'
-            : 'Aucun résultat pour les critères choisis.' ?></p>
+        <?php if ($filtresActifs): ?>
+            <p><strong>Aucun résultat</strong> pour ces critères.</p>
+            <p><a class="bouton secondaire" href="/biens">Réinitialiser les filtres</a></p>
+        <?php else: ?>
+            <p><strong>Aucun bien pour le moment.</strong></p>
+            <p><a class="bouton" href="/biens/nouveau">Ajouter mon premier bien</a></p>
+        <?php endif; ?>
     </div>
 <?php else: ?>
-    <p class="compteur"><?= $total ?> bien<?= $total > 1 ? 's' : '' ?> trouvé<?= $total > 1 ? 's' : '' ?></p>
+    <p class="compteur"><strong><?= (int) $total ?></strong> bien(s) trouvé(s)</p>
+
     <div class="table-defilante">
         <table class="tableau">
             <thead>
                 <tr>
-                    <th><a href="<?= e($sortUrl('titre')) ?>">Titre<?= $sort === 'titre' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                    <th><a href="<?= e($sortUrl('type')) ?>">Type<?= $sort === 'type' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                    <th><a href="<?= e($sortUrl('ville')) ?>">Ville<?= $sort === 'ville' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                    <th><a href="<?= e($sortUrl('statut')) ?>">Statut<?= $sort === 'statut' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                    <th><a href="<?= e($sortUrl('surface')) ?>">Surface<?= $sort === 'surface' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                    <th><a href="<?= e($sortUrl('prix')) ?>">Prix<?= $sort === 'prix' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                <?php foreach ($colonnes as $key => $label):
+                    $actif = $f['tri'] === $key;
+                    $sensSuivant = ($actif && $f['sens'] === 'asc') ? 'desc' : 'asc';
+                    $aria = $actif ? ($f['sens'] === 'asc' ? 'ascending' : 'descending') : 'none';
+                    $fleche = $actif ? ($f['sens'] === 'asc' ? ' ▲' : ' ▼') : '';
+                ?>
+                    <th aria-sort="<?= $aria ?>">
+                        <a href="<?= e($url(['tri' => $key, 'sens' => $sensSuivant, 'page' => 1])) ?>"><?= e($label . $fleche) ?></a>
+                    </th>
+                <?php endforeach; ?>
+                <?php if ($estAdmin): ?><th>Agent</th><?php endif; ?>
+                <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($biens as $bien): ?>
-                    <tr>
-                        <td><a href="/biens/<?= (int) $bien['id'] ?>"><?= e($bien['titre']) ?></a></td>
-                        <td><?= e($bien['type']) ?></td>
-                        <td><?= e($bien['ville']) ?></td>
-                        <td><span class="badge badge-<?= e($bien['statut']) ?>"><?= e($statusLabels[$bien['statut']] ?? $bien['statut']) ?></span></td>
-                        <td><?= e(number_format((float) $bien['surface'], 1, ',', ' ')) ?> m²</td>
-                        <td><?= e(formatPrice((float) $bien['prix'])) ?></td>
-                    </tr>
-                <?php endforeach; ?>
+            <?php foreach ($liste as $bien): ?>
+                <tr>
+                    <td><a href="/biens/<?= (int) $bien['id'] ?>"><?= e($bien['titre']) ?></a><br><small><?= e($bien['adresse']) ?></small></td>
+                    <td><?= e($bien['type_nom']) ?></td>
+                    <td><?= e($bien['ville']) ?></td>
+                    <td><?= e(number_format((float) $bien['surface'], 0, ',', ' ')) ?> m²</td>
+                    <td><?= e(number_format((float) $bien['prix'], 0, ',', ' ')) ?></td>
+                    <td>
+                        <span class="badge badge-<?= e($bien['statut']) ?>"><?= e($statuts[$bien['statut']] ?? $bien['statut']) ?></span>
+                    </td>
+                    <td><?= e($bien['created_at']) ?></td>
+                    <?php if ($estAdmin): ?><td><?= e($bien['agent_nom']) ?></td><?php endif; ?>
+                    <td><?php if ((int) $bien['user_id'] === (int) $_SESSION['user']['id']): ?><a href="/biens/<?= (int) $bien['id'] ?>/modifier">Modifier</a> · <a href="/biens/<?= (int) $bien['id'] ?>/supprimer">Supprimer</a><?php endif; ?></td>
+                </tr>
+            <?php endforeach; ?>
             </tbody>
         </table>
     </div>
 
-    <?php if ($totalPages > 1): ?>
+    <?php if ($pages > 1): ?>
         <nav class="pagination" aria-label="Pagination">
             <?php if ($page > 1): ?>
-                <a href="<?= e($urlFor(['page' => $page - 1])) ?>">Précédent</a>
+                <a href="<?= e($url(['page' => $page - 1])) ?>">← Précédent</a>
             <?php endif; ?>
-            <span>Page <?= $page ?> sur <?= $totalPages ?></span>
-            <?php if ($page < $totalPages): ?>
-                <a href="<?= e($urlFor(['page' => $page + 1])) ?>">Suivant</a>
+            <span>Page <?= (int) $page ?> sur <?= (int) $pages ?></span>
+            <?php if ($page < $pages): ?>
+                <a href="<?= e($url(['page' => $page + 1])) ?>">Suivant →</a>
             <?php endif; ?>
         </nav>
     <?php endif; ?>
 <?php endif; ?>
-
-<?php require __DIR__ . '/../include/footer.php'; ?>

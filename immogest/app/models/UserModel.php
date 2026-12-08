@@ -1,69 +1,35 @@
 <?php
-
-require_once __DIR__ . '/Database.php';
-
 class UserModel
 {
-    public static function findByEmail(string $email): ?array
+    public function findByEmail(string $email): ?array
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            'SELECT id, nom, email, mot_de_passe, role, actif
-             FROM users
-             WHERE lower(email) = :email
-             LIMIT 1'
-        );
-        $stmt->execute(['email' => $email]);
-        $user = $stmt->fetch();
-
-        return $user === false ? null : $user;
+        $stmt = Database::pdo()->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        return $stmt->fetch() ?: null;
     }
 
-    public static function findById(int $id): ?array
+    public function findById(int $id): ?array
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            'SELECT id, nom, email, role, actif
-             FROM users
-             WHERE id = :id
-             LIMIT 1'
-        );
-        $stmt->execute(['id' => $id]);
-        $user = $stmt->fetch();
-
-        return $user === false ? null : $user;
+        $stmt = Database::pdo()->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
     }
 
-    public static function all(): array
+    // Liste pour l'admin : jamais le mot de passe
+    public function all(): array
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->query(
-            'SELECT id, nom, email, role, actif, created_at
-             FROM users
-             ORDER BY nom, id'
-        );
-
-        return $stmt->fetchAll();
+        return Database::pdo()
+            ->query('SELECT id, nom, email, role, actif, created_at FROM users ORDER BY created_at DESC')
+            ->fetchAll();
     }
 
-    public static function create(string $nom, string $email, string $passwordHash): bool
+    // Le rôle n'est jamais passé en paramètre : la base met 'agent' par défaut
+    public function create(string $nom, string $email, string $motDePasseHache): int
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            "INSERT INTO users (nom, email, mot_de_passe, role)
-             SELECT :nom, :email, :mot_de_passe, 'agent'
-             WHERE NOT EXISTS (
-                 SELECT 1 FROM users WHERE lower(email) = :email_lower
-             )
-             ON CONFLICT(email) DO NOTHING"
+        $stmt = Database::pdo()->prepare(
+            'INSERT INTO users (nom, email, mot_de_passe) VALUES (?, ?, ?)'
         );
-        $stmt->execute([
-            'nom' => $nom,
-            'email' => $email,
-            'mot_de_passe' => $passwordHash,
-            'email_lower' => $email,
-        ]);
-
-        return $stmt->rowCount() === 1;
+        $stmt->execute([$nom, $email, $motDePasseHache]);
+        return (int) Database::pdo()->lastInsertId();
     }
 }

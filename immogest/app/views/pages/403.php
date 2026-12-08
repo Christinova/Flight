@@ -1,6 +1,3 @@
-<?php require __DIR__ . '/../include/header.php'; ?>
-
-<h1>Accès refusé</h1>
-<p>Vous n’avez pas les droits nécessaires pour consulter cette page.</p>
-
-<?php require __DIR__ . '/../include/footer.php'; ?>
+<h1>403 : accès refusé</h1>
+<p>Vous n'avez pas le droit d'accéder à cette page.</p>
+<p><a class="bouton" href="/">Retour à l'accueil</a></p>

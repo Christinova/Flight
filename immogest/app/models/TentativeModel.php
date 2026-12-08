@@ -1,42 +1,32 @@
 <?php
-
-require_once __DIR__ . '/Database.php';
-
 class TentativeModel
 {
-    public static function enregistrerEchec(string $email, string $ip): void
+    private const MAX = 5;                  // échecs autorisés
+    private const FENETRE = '-15 minutes';  // période de comptage
+
+    public function tropDEchecs(string $email, string $ip): bool
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            'INSERT INTO tentatives_connexion (email, ip, created_at)
-             VALUES (:email, :ip, CURRENT_TIMESTAMP)'
+        $stmt = Database::pdo()->prepare(
+            "SELECT COUNT(*) FROM tentatives_connexion
+             WHERE email = ? AND ip = ? AND created_at > datetime('now', ?)"
         );
-        $stmt->execute([
-            'email' => $email,
-            'ip' => $ip,
-        ]);
+        $stmt->execute([$email, $ip, self::FENETRE]);
+        return (int) $stmt->fetchColumn() >= self::MAX;
     }
 
-    public static function compterEchecsRecents(string $email): int
+    public function enregistrerEchec(string $email, string $ip): void
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            "SELECT COUNT(*)
-             FROM tentatives_connexion
-             WHERE email = :email
-               AND created_at > datetime('now', '-15 minutes')"
+        $stmt = Database::pdo()->prepare(
+            'INSERT INTO tentatives_connexion (email, ip) VALUES (?, ?)'
         );
-        $stmt->execute(['email' => $email]);
-
-        return (int) $stmt->fetchColumn();
+        $stmt->execute([$email, $ip]);
     }
 
-    public static function effacerEchecs(string $email): void
+    public function effacer(string $email, string $ip): void
     {
-        $pdo = Database::getConnection();
-        $stmt = $pdo->prepare(
-            'DELETE FROM tentatives_connexion WHERE email = :email'
+        $stmt = Database::pdo()->prepare(
+            'DELETE FROM tentatives_connexion WHERE email = ? AND ip = ?'
         );
-        $stmt->execute(['email' => $email]);
+        $stmt->execute([$email, $ip]);
     }
 }
