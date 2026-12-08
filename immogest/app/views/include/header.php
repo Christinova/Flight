@@ -12,6 +12,10 @@
         <nav class="navigation">
             <?php if (isset($_SESSION['user'])): ?>
                 <span><?= e($_SESSION['user']['nom']) ?></span>
+                <a href="/profil">Mon profil</a>
+                <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
+                    <a href="/utilisateurs">Utilisateurs</a>
+                <?php endif; ?>
                 <form action="/deconnexion" method="post">
                     <button class="lien-navigation" type="submit">Déconnexion</button>
                 </form>

@@ -95,7 +95,11 @@ class AuthController
         }
 
         $user = UserModel::findByEmail($email);
-        if ($user !== null && password_verify($password, $user['mot_de_passe'])) {
+        if (
+            $user !== null
+            && (int) $user['actif'] === 1
+            && password_verify($password, $user['mot_de_passe'])
+        ) {
             TentativeModel::effacerEchecs($email);
 
             if (!session_regenerate_id(true)) {

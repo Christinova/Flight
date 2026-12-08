@@ -15,17 +15,34 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 Flight::path(__DIR__ . '/../app/models');
 Flight::path(__DIR__ . '/../app/controllers');
+Flight::path(__DIR__ . '/../app/middlewares');
 
 Flight::route('GET /', function () {
     Flight::render('pages/home', ['titre' => 'Accueil']);
-});
+})->addMiddleware([new AuthMiddleware(false)]);
 
 $authController = new AuthController();
 
-Flight::route('GET /inscription', [$authController, 'showRegister']);
-Flight::route('POST /inscription', [$authController, 'register']);
-Flight::route('GET /connexion', [$authController, 'showLogin']);
-Flight::route('POST /connexion', [$authController, 'login']);
-Flight::route('POST /deconnexion', [$authController, 'logout']);
+Flight::route('GET /inscription', [$authController, 'showRegister'])
+    ->addMiddleware([new AuthMiddleware(false)]);
+Flight::route('POST /inscription', [$authController, 'register'])
+    ->addMiddleware([new AuthMiddleware(false)]);
+Flight::route('GET /connexion', [$authController, 'showLogin'])
+    ->addMiddleware([new AuthMiddleware(false)]);
+Flight::route('POST /connexion', [$authController, 'login'])
+    ->addMiddleware([new AuthMiddleware(false)]);
+Flight::route('POST /deconnexion', [$authController, 'logout'])
+    ->addMiddleware([new AuthMiddleware(false)]);
+
+Flight::route('GET /profil', function () {
+    Flight::render('pages/profile', ['titre' => 'Mon profil']);
+})->addMiddleware([new AuthMiddleware()]);
+
+Flight::route('GET /utilisateurs', function () {
+    Flight::render('pages/utilisateurs', [
+        'titre' => 'Utilisateurs',
+        'users' => UserModel::all(),
+    ]);
+})->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
 
 Flight::start();

@@ -11,6 +11,7 @@ $pdo->exec(
         email TEXT UNIQUE NOT NULL,
         mot_de_passe TEXT NOT NULL,
         role TEXT DEFAULT 'agent',
+        actif INTEGER NOT NULL DEFAULT 1,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )"
 );
@@ -50,5 +51,15 @@ $pdo->exec(
         FOREIGN KEY (user_id) REFERENCES users(id)
     )"
 );
+
+$userColumns = $pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_COLUMN, 1);
+if (!in_array('actif', $userColumns, true)) {
+    $pdo->exec('ALTER TABLE users ADD COLUMN actif INTEGER NOT NULL DEFAULT 1');
+}
+
+$attemptColumns = $pdo->query('PRAGMA table_info(tentatives_connexion)')->fetchAll(PDO::FETCH_COLUMN, 1);
+if (in_array('ip_address', $attemptColumns, true) && !in_array('ip', $attemptColumns, true)) {
+    $pdo->exec('ALTER TABLE tentatives_connexion RENAME COLUMN ip_address TO ip');
+}
 
 echo "Base de données initialisée.\n";

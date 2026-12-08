@@ -8,7 +8,7 @@ class UserModel
     {
         $pdo = Database::getConnection();
         $stmt = $pdo->prepare(
-            'SELECT id, nom, email, mot_de_passe, role
+            'SELECT id, nom, email, mot_de_passe, role, actif
              FROM users
              WHERE lower(email) = :email
              LIMIT 1'
@@ -17,6 +17,33 @@ class UserModel
         $user = $stmt->fetch();
 
         return $user === false ? null : $user;
+    }
+
+    public static function findById(int $id): ?array
+    {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare(
+            'SELECT id, nom, email, role, actif
+             FROM users
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $stmt->execute(['id' => $id]);
+        $user = $stmt->fetch();
+
+        return $user === false ? null : $user;
+    }
+
+    public static function all(): array
+    {
+        $pdo = Database::getConnection();
+        $stmt = $pdo->query(
+            'SELECT id, nom, email, role, actif, created_at
+             FROM users
+             ORDER BY nom, id'
+        );
+
+        return $stmt->fetchAll();
     }
 
     public static function create(string $nom, string $email, string $passwordHash): bool
