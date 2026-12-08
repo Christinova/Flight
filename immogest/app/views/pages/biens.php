@@ -78,7 +78,7 @@ require __DIR__ . '/../include/header.php';
             <tbody>
                 <?php foreach ($biens as $bien): ?>
                     <tr>
-                        <td><?= e($bien['titre']) ?></td>
+                        <td><a href="/biens/<?= (int) $bien['id'] ?>"><?= e($bien['titre']) ?></a></td>
                         <td><?= e($bien['type']) ?></td>
                         <td><?= e($bien['ville']) ?></td>
                         <td><span class="badge badge-<?= e($bien['statut']) ?>"><?= e($statusLabels[$bien['statut']] ?? $bien['statut']) ?></span></td>

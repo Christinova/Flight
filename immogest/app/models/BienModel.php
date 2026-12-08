@@ -67,6 +67,27 @@ class BienModel
         return $stmt->fetchAll();
     }
 
+    public static function findById(int $id, int $userId, bool $isAdmin): ?array
+    {
+        $sql = 'SELECT b.id, b.titre, b.description, b.statut, b.prix,
+                       b.surface, b.adresse, b.ville, b.created_at, t.nom AS type
+                FROM biens b
+                JOIN types_bien t ON t.id = b.type_id
+                WHERE b.id = :id AND b.deleted_at IS NULL';
+        $parameters = ['id' => $id];
+
+        if (!$isAdmin) {
+            $sql .= ' AND b.user_id = :user_id';
+            $parameters['user_id'] = $userId;
+        }
+
+        $stmt = Database::getConnection()->prepare($sql);
+        $stmt->execute($parameters);
+        $bien = $stmt->fetch();
+
+        return $bien === false ? null : $bien;
+    }
+
     private static function buildWhere(array $filters, int $userId, bool $isAdmin): array
     {
         $where = ['b.deleted_at IS NULL'];

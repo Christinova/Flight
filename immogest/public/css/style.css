@@ -161,6 +161,42 @@ body {
     color: #4b5563;
 }
 
+.bien-detail {
+    padding: 1.5rem;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.bien-informations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.bien-informations div {
+    min-width: 0;
+}
+
+.bien-informations dt {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.bien-informations dd {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.bien-description {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 1rem;
+}
+
+.bien-description p {
+    white-space: pre-wrap;
+}
+
 .badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;

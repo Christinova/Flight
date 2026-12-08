@@ -83,6 +83,9 @@ if (!in_array('user_id', $bienColumns, true)) {
 if (!in_array('type_id', $bienColumns, true)) {
     $pdo->exec('ALTER TABLE biens ADD COLUMN type_id INTEGER REFERENCES types_bien(id)');
 }
+if (!in_array('description', $bienColumns, true)) {
+    $pdo->exec('ALTER TABLE biens ADD COLUMN description TEXT');
+}
 
 $defaultTypeId = $pdo->query('SELECT MIN(id) FROM types_bien')->fetchColumn();
 if ($defaultTypeId !== false && $defaultTypeId !== null) {

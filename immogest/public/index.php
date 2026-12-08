@@ -40,6 +40,8 @@ Flight::route('GET /profil', function () {
 
 Flight::route('GET /biens', [new BienController(), 'index'])
     ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /biens/@id:[0-9]+', [new BienDetailController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
 
 Flight::route('GET /utilisateurs', function () {
     Flight::render('pages/utilisateurs', [
