@@ -1,12 +1,11 @@
 <section class="produits-entete">
 
-    <p class="produits-surtitre">BIENVENUE SUR IMMOGEST</p>
+    <p class="produits-surtitre">LOCATION IMMOBILIÈRE</p>
 
-    <h1>Trouvez ce dont vous avez besoin.</h1>
+    <h1>Trouvez votre prochain logement.</h1>
 
     <p>
-        Découvrez des biens et équipements proposés à la location
-        par notre communauté.
+        Consultez les logements disponibles proposés directement par leurs propriétaires.
     </p>
 
 </section>
@@ -15,13 +14,13 @@
 <form method="get" action="/produits" class="produits-filtres">
 
     <div class="champ">
-        <label for="q">Que recherchez-vous ?</label>
+        <label for="q">Quel logement recherchez-vous ?</label>
 
         <input
             type="search"
             id="q"
             name="q"
-            placeholder="Maison, voiture, ordinateur..."
+            placeholder="Maison, appartement, studio..."
             value="<?= e($recherche) ?>"
         >
     </div>
@@ -57,9 +56,9 @@
 <div class="produits-titre">
 
     <div>
-        <h2>Les annonces disponibles</h2>
+        <h2>Logements disponibles</h2>
 
-        <p>Découvrez les dernières offres de location.</p>
+        <p>Des biens proposés à la location par leurs propriétaires.</p>
     </div>
 
     <span class="produits-compteur">

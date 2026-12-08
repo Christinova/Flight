@@ -24,7 +24,7 @@ class ProduitController
             $categorieId
         );
 
-        render('produits', [
+        render('produit', [
             'titre' => 'Tous les produits',
             'produits' => $produits,
             'categories' => $categories,

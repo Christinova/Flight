@@ -38,9 +38,15 @@ Flight::path(__DIR__ . '/../app/middlewares');
 // ---------- Pages publiques ----------
 
 Flight::route('GET /', function () {
-    render('home', ['titre' => 'Accueil']);
+    if (currentRole() === null) {
+        Flight::redirect('/connexion');
+        return;
+    }
+
+    (new ProduitController())->index();
 });
-Flight::route('GET /produits', [new ProduitController(), 'index']);
+Flight::route('GET /produits', [new ProduitController(), 'index'])
+    ->addMiddleware([new AuthMiddleware()]);
 Flight::route('GET /inscription',  [new AuthController(), 'showRegister']);
 Flight::route('POST /inscription', [new AuthController(), 'register']);
 Flight::route('GET /connexion',    [new AuthController(), 'showLogin']);
