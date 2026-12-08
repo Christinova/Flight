@@ -47,6 +47,8 @@ Flight::route('GET /', function () {
 });
 Flight::route('GET /produits', [new ProduitController(), 'index'])
     ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /produits/@id:[0-9]+', [new ProduitController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
 Flight::route('GET /inscription',  [new AuthController(), 'showRegister']);
 Flight::route('POST /inscription', [new AuthController(), 'register']);
 Flight::route('GET /connexion',    [new AuthController(), 'showLogin']);

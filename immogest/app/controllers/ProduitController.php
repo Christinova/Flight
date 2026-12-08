@@ -2,6 +2,24 @@
 
 class ProduitController
 {
+    public function show(string $id): void
+    {
+        $produit = (new ProduitModel())->trouverDisponible((int) $id);
+
+        if ($produit === null) {
+            render('produit_detail', [
+                'titre' => 'Annonce introuvable',
+                'produit' => null,
+            ], 404);
+            return;
+        }
+
+        render('produit_detail', [
+            'titre' => $produit['titre'],
+            'produit' => $produit,
+        ]);
+    }
+
     public function index(): void
     {
         $recherche = $_GET['q'] ?? '';
@@ -25,7 +43,7 @@ class ProduitController
         );
 
         render('produit', [
-            'titre' => 'Tous les produits',
+            'titre' => 'Logements à louer',
             'produits' => $produits,
             'categories' => $categories,
             'recherche' => $recherche,

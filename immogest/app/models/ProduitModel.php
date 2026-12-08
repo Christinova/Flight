@@ -49,4 +49,24 @@ class ProduitModel
 
         return $stmt->fetchAll();
     }
+
+    public function trouverDisponible(int $id): ?array
+    {
+        $sql = 'SELECT
+                    p.*,
+                    c.nom AS categorie_nom,
+                    u.nom AS proprietaire_nom
+                FROM produit p
+                JOIN categorie c ON c.id = p.categorie_id
+                JOIN users u ON u.id = p.user_id
+                WHERE p.id = ?
+                AND p.deleted_at IS NULL
+                AND p.statut = ?';
+
+        $stmt = Database::pdo()->prepare($sql);
+        $stmt->execute([$id, 'disponible']);
+        $produit = $stmt->fetch();
+
+        return $produit ?: null;
+    }
 }
