@@ -88,6 +88,56 @@ class BienModel
         return $bien === false ? null : $bien;
     }
 
+    public static function findForEdit(int $id, int $userId, bool $isAdmin): ?array
+    {
+        $sql = 'SELECT id, type_id, titre, description, statut, prix, surface, adresse, ville
+                FROM biens
+                WHERE id = :id AND deleted_at IS NULL';
+        $parameters = ['id' => $id];
+
+        if (!$isAdmin) {
+            $sql .= ' AND user_id = :user_id';
+            $parameters['user_id'] = $userId;
+        }
+
+        $stmt = Database::getConnection()->prepare($sql);
+        $stmt->execute($parameters);
+        $bien = $stmt->fetch();
+
+        return $bien === false ? null : $bien;
+    }
+
+    public static function create(array $data, int $userId): int
+    {
+        $stmt = Database::getConnection()->prepare(
+            'INSERT INTO biens (user_id, type_id, titre, description, statut, prix, surface, adresse, ville)
+             VALUES (:user_id, :type_id, :titre, :description, :statut, :prix, :surface, :adresse, :ville)'
+        );
+        $stmt->execute($data + ['user_id' => $userId]);
+
+        return (int) Database::getConnection()->lastInsertId();
+    }
+
+    public static function update(int $id, array $data, int $userId, bool $isAdmin): bool
+    {
+        $sql = 'UPDATE biens
+                SET type_id = :type_id, titre = :titre, description = :description,
+                    statut = :statut, prix = :prix, surface = :surface,
+                    adresse = :adresse, ville = :ville, updated_at = CURRENT_TIMESTAMP
+                WHERE id = :id AND deleted_at IS NULL';
+        $parameters = $data + ['id' => $id];
+
+        if (!$isAdmin) {
+            $sql .= ' AND user_id = :user_id';
+            $parameters['user_id'] = $userId;
+        }
+
+        $stmt = Database::getConnection()->prepare($sql);
+        $stmt->execute($parameters);
+
+        return $stmt->rowCount() > 0;
+    }
+
     private static function buildWhere(array $filters, int $userId, bool $isAdmin): array
     {
         $where = ['b.deleted_at IS NULL'];

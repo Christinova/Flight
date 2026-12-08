@@ -22,6 +22,7 @@ require __DIR__ . '/../include/header.php';
 ?>
 
 <h1>Biens immobiliers</h1>
+<p><a class="bouton" href="/biens/nouveau">Ajouter un bien</a></p>
 <form class="filtres" action="/biens" method="get">
     <div class="champ">
         <label for="q">Recherche</label>

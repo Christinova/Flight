@@ -9,7 +9,10 @@ require __DIR__ . '/../include/header.php';
 
 <p><a href="/biens">&larr; Retour à la liste des biens</a></p>
 <article class="bien-detail">
-    <h1><?= e($bien['titre']) ?></h1>
+    <div class="bien-entete">
+        <h1><?= e($bien['titre']) ?></h1>
+        <a class="bouton secondaire" href="/biens/<?= (int) $bien['id'] ?>/modifier">Modifier</a>
+    </div>
     <p><span class="badge badge-<?= e($bien['statut']) ?>"><?= e($statusLabels[$bien['statut']] ?? $bien['statut']) ?></span></p>
     <dl class="bien-informations">
         <div>
