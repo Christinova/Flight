@@ -1,20 +1,18 @@
 <?php
-
-require_once __DIR__ . '/AuthMiddleware.php';
-
+// Garde : il faut avoir un rôle précis (à placer APRÈS AuthMiddleware)
 class RoleMiddleware
 {
-    public function __construct(private string $roleRequis)
+    private string $role;
+
+    public function __construct(string $role)
     {
+        $this->role = $role;
     }
 
-    public function before(): void
+    public function before(array $params): void
     {
-        AuthMiddleware::verifierConnexion();
-
-        if (($_SESSION['user']['role'] ?? '') !== $this->roleRequis) {
-            $html = Flight::view()->fetch('pages/403', ['titre' => 'Accès refusé']);
-            Flight::halt(403, $html);
+        if (currentRole() !== $this->role) {
+            abort(403, '403', ['titre' => 'Accès refusé']);
         }
     }
 }
