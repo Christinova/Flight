@@ -38,6 +38,9 @@ Flight::route('GET /profil', function () {
     Flight::render('pages/profile', ['titre' => 'Mon profil']);
 })->addMiddleware([new AuthMiddleware()]);
 
+Flight::route('GET /biens', [new BienController(), 'index'])
+    ->addMiddleware([new AuthMiddleware()]);
+
 Flight::route('GET /utilisateurs', function () {
     Flight::render('pages/utilisateurs', [
         'titre' => 'Utilisateurs',

@@ -1,5 +1,5 @@
-<?php if ($flash = getFlash()): ?>
-    <div class="alert alert-<?= e($flash['type']) ?>" role="status">
-        <?= e($flash['message']) ?>
+<?php if ($flashMessage = getFlash()): ?>
+    <div class="alert alert-<?= e($flashMessage['type']) ?>" role="status">
+        <?= e($flashMessage['message']) ?>
     </div>
 <?php endif; ?>
