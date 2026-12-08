@@ -22,6 +22,7 @@ require __DIR__ . '/../include/header.php';
 ?>
 
 <h1>Biens immobiliers</h1>
+<p><a class="bouton" href="/biens/nouveau">Ajouter un bien</a></p>
 <form class="filtres" action="/biens" method="get">
     <div class="champ">
         <label for="q">Recherche</label>
@@ -78,7 +79,7 @@ require __DIR__ . '/../include/header.php';
             <tbody>
                 <?php foreach ($biens as $bien): ?>
                     <tr>
-                        <td><?= e($bien['titre']) ?></td>
+                        <td><a href="/biens/<?= (int) $bien['id'] ?>"><?= e($bien['titre']) ?></a></td>
                         <td><?= e($bien['type']) ?></td>
                         <td><?= e($bien['ville']) ?></td>
                         <td><span class="badge badge-<?= e($bien['statut']) ?>"><?= e($statusLabels[$bien['statut']] ?? $bien['statut']) ?></span></td>

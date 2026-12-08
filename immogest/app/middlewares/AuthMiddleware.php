@@ -1,69 +1,30 @@
 <?php
-
-require_once __DIR__ . '/../models/UserModel.php';
-
+// Garde : il faut être connecté, avec un compte qui existe et qui est actif
 class AuthMiddleware
 {
-    public function __construct(private bool $required = true)
+    public function before(array $params): void
     {
-    }
+        $id = $_SESSION['user']['id'] ?? null;
 
-    public function before(): void
-    {
-        self::verifierSession();
-
-        if ($this->required && !isset($_SESSION['user'])) {
-            setFlash('warning', 'Veuillez vous connecter pour accéder à cette page.');
-            Flight::redirect('/connexion', 303);
+        if ($id === null) {
+            if (empty($_SESSION['flashes'])) {
+                flash('erreur', 'Connectez-vous pour accéder à cette page.');
+            }
+            Flight::redirect('/connexion');
             exit;
         }
-    }
 
-    public static function verifierSession(): void
-    {
-        if (!isset($_SESSION['user'])) {
-            return;
-        }
-
-        $userId = is_array($_SESSION['user'])
-            ? filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT)
-            : false;
-
-        if ($userId === false) {
-            self::deconnecter('Votre session est invalide. Veuillez vous reconnecter.');
-        }
-
-        $user = UserModel::findById($userId);
+        // On relit le compte en base à chaque requête : un compte supprimé ou
+        // désactivé perd l'accès tout de suite, et le rôle est toujours à jour.
+        $user = (new UserModel())->findById((int) $id);
         if ($user === null || (int) $user['actif'] !== 1) {
-            self::deconnecter('Votre compte n’est plus disponible. Veuillez vous reconnecter.');
-        }
-
-        $_SESSION['user'] = [
-            'id' => (int) $user['id'],
-            'nom' => $user['nom'],
-            'email' => $user['email'],
-            'role' => $user['role'],
-        ];
-    }
-
-    public static function verifierConnexion(): void
-    {
-        if (!isset($_SESSION['user'])) {
-            setFlash('warning', 'Veuillez vous connecter pour accéder à cette page.');
-            Flight::redirect('/connexion', 303);
+            $_SESSION = [];
+            session_regenerate_id(true);
+            flash('erreur', 'Votre compte n\'est plus disponible.');
+            Flight::redirect('/connexion');
             exit;
         }
-    }
 
-    private static function deconnecter(string $message): void
-    {
-        $_SESSION = [];
-        if (!session_regenerate_id(true)) {
-            throw new RuntimeException('Impossible de renouveler la session.');
-        }
-
-        setFlash('warning', $message);
-        Flight::redirect('/connexion', 303);
-        exit;
+        $_SESSION['user']['role'] = $user['role'];
     }
 }

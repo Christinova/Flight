@@ -40,6 +40,18 @@ Flight::route('GET /profil', function () {
 
 Flight::route('GET /biens', [new BienController(), 'index'])
     ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /biens/@id:[0-9]+', [new BienDetailController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
+
+$bienEditionController = new BienEditionController();
+Flight::route('GET /biens/nouveau', [$bienEditionController, 'form'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /biens/nouveau', [$bienEditionController, 'save'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /biens/@id:[0-9]+/modifier', [$bienEditionController, 'form'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /biens/@id:[0-9]+/modifier', [$bienEditionController, 'save'])
+    ->addMiddleware([new AuthMiddleware()]);
 
 Flight::route('GET /utilisateurs', function () {
     Flight::render('pages/utilisateurs', [

@@ -65,6 +65,33 @@ body {
     background: #fff;
 }
 
+.formulaire-bien {
+    max-width: 760px;
+}
+
+.grille-formulaire {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+}
+
+.champ-large {
+    grid-column: 1 / -1;
+}
+
+.actions-formulaire,
+.bien-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.actions-formulaire {
+    justify-content: flex-start;
+}
+
 .champ {
     margin-bottom: 1rem;
 }
@@ -81,6 +108,15 @@ body {
     border: 1px solid #9ca3af;
     border-radius: 6px;
     font: inherit;
+}
+
+.champ textarea {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
 }
 
 .champ select {
@@ -161,6 +197,42 @@ body {
     color: #4b5563;
 }
 
+.bien-detail {
+    padding: 1.5rem;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.bien-informations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.bien-informations div {
+    min-width: 0;
+}
+
+.bien-informations dt {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.bien-informations dd {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.bien-description {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 1rem;
+}
+
+.bien-description p {
+    white-space: pre-wrap;
+}
+
 .badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;
@@ -233,4 +305,14 @@ body {
     padding: 1rem;
     color: #6b7280;
     text-align: center;
+}
+
+@media (max-width: 600px) {
+    .grille-formulaire {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .champ-large {
+        grid-column: auto;
+    }
 }
