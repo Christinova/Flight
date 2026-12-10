@@ -18,11 +18,17 @@
                 <li><a href="/produits">Location</a></li>
                 <li><a href="/profil">Profil</a></li>
                 <li><a href="/biens">Gestion bien</a></li>
+                <li><a href="/commandes">Commandes</a></li>
                 <li><a href="/corbeille">Corbeille</a></li>
                 <?php if (currentRole() === 'admin'): ?>
                     <li><a href="/utilisateurs">Utilisateurs</a></li>
                 <?php endif; ?>
-                <li><a href="/deconnexion">Déconnexion</a></li>
+                <li>
+                    <form method="post" action="/deconnexion">
+                        <?= csrfField() ?>
+                        <button type="submit" class="bouton petit">Déconnexion</button>
+                    </form>
+                </li>
             <?php endif; ?>
         </ul>
     </nav>

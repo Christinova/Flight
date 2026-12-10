@@ -16,6 +16,7 @@ $v = fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
 
 <form method="post" action="<?= e($action) ?>" class="formulaire formulaire-large"
       onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+    <?= csrfField() ?>
     <div class="<?= $classe('titre') ?>">
         <label for="titre">Titre</label>
         <input type="text" id="titre" name="titre" maxlength="150" required value="<?= e($v('titre')) ?>">

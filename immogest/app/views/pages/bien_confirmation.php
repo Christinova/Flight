@@ -23,6 +23,7 @@
     <?php endif; ?>
     <form method="post" action="<?= e($action) ?>"
           onsubmit="this.querySelector('button').disabled = true;">
+    <?= csrfField() ?>
         <button type="submit" class="bouton danger">
             <?= $definitif ? 'Supprimer définitivement' : 'Mettre à la corbeille' ?>
         </button>

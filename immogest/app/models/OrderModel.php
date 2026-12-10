@@ -15,7 +15,7 @@ class OrderModel
 
     public static function getByUser(int $userId, bool $isAdmin): array
     {
-        $pdo = Database::getConnection();
+        $pdo = Database::pdo();
         $sql = 'SELECT o.id, o.user_id, o.status, o.total, o.created_at,
                        u.nom AS client
                 FROM orders o
@@ -48,7 +48,7 @@ class OrderModel
             $parameters['user_id'] = $userId;
         }
 
-        $stmt = Database::getConnection()->prepare($sql);
+        $stmt = Database::pdo()->prepare($sql);
         $stmt->execute($parameters);
         $order = $stmt->fetch();
 
@@ -57,7 +57,7 @@ class OrderModel
 
     public static function getLines(int $orderId): array
     {
-        $stmt = Database::getConnection()->prepare(
+        $stmt = Database::pdo()->prepare(
             'SELECT ol.id AS line_id, ol.bien_id, ol.quantity, ol.unit_price,
                     b.titre AS bien_titre
              FROM order_lines ol
@@ -100,7 +100,7 @@ class OrderModel
                 FROM biens
                 WHERE (' . implode(' OR ', $where) . ')';
         $sql .= ' ORDER BY titre';
-        $stmt = Database::getConnection()->prepare($sql);
+        $stmt = Database::pdo()->prepare($sql);
         $stmt->execute($parameters);
 
         return $stmt->fetchAll();
@@ -110,7 +110,7 @@ class OrderModel
     {
         self::validateLineCount($lines);
 
-        $pdo = Database::getConnection();
+        $pdo = Database::pdo();
         $pdo->beginTransaction();
 
         try {
@@ -138,7 +138,7 @@ class OrderModel
     {
         self::validateLineCount($lines);
 
-        $pdo = Database::getConnection();
+        $pdo = Database::pdo();
         $pdo->beginTransaction();
 
         try {
@@ -192,7 +192,7 @@ class OrderModel
             return false;
         }
 
-        $pdo = Database::getConnection();
+        $pdo = Database::pdo();
         $stmt = $pdo->prepare('SELECT status FROM orders WHERE id = :id');
         $stmt->execute(['id' => $orderId]);
         $currentStatus = $stmt->fetchColumn();

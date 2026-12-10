@@ -1,5 +1,3 @@
-<?php require __DIR__ . '/../include/header.php'; ?>
-
 <p><a href="/commandes">&larr; Retour aux commandes</a></p>
 <h1><?= e($titre) ?></h1>
 
@@ -49,4 +47,3 @@
     </div>
 </form>
 
-<?php require __DIR__ . '/../include/footer.php'; ?>

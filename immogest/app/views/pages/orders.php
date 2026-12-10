@@ -1,5 +1,3 @@
-<?php require __DIR__ . '/../include/header.php'; ?>
-
 <h1>Commandes</h1>
 <p><a class="bouton" href="/commandes/nouveau">Nouvelle commande</a></p>
 
@@ -45,4 +43,3 @@
     </div>
 <?php endif; ?>
 
-<?php require __DIR__ . '/../include/footer.php'; ?>

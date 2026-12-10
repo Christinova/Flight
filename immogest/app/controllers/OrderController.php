@@ -16,7 +16,7 @@ class OrderController
         $userId = (int) $_SESSION['user']['id'];
         $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
 
-        Flight::render('pages/orders', [
+        render('orders', [
             'titre' => 'Commandes',
             'orders' => OrderModel::getByUser($userId, $isAdmin),
             'statusLabels' => self::STATUS_LABELS,
@@ -39,7 +39,7 @@ class OrderController
         }
 
         $isOwner = (int) $order['user_id'] === $userId;
-        Flight::render('pages/order_detail', [
+        render('order_detail', [
             'titre' => 'Commande #' . $order['id'],
             'order' => $order,
             'lines' => OrderModel::getLines($id),
@@ -85,12 +85,12 @@ class OrderController
         try {
             OrderModel::create($userId, $isAdmin, $lines);
         } catch (InvalidArgumentException) {
-            setFlash('danger', 'Une des lignes de commande n’est plus valide.');
+            flash('erreur', 'Une des lignes de commande n’est plus valide.');
             Flight::redirect('/commandes/nouveau', 303);
             return;
         }
         unset($_SESSION['_csrf_token']);
-        setFlash('success', 'Commande créée avec ' . count($lines) . ' ligne(s).');
+        flash('succes', 'Commande créée avec ' . count($lines) . ' ligne(s).');
         Flight::redirect('/commandes', 303);
     }
 
@@ -106,7 +106,7 @@ class OrderController
             return;
         }
         if ($order['status'] !== 'draft') {
-            setFlash('warning', 'Seules les commandes en brouillon peuvent être modifiées.');
+            flash('erreur', 'Seules les commandes en brouillon peuvent être modifiées.');
             Flight::redirect('/commandes/' . $id, 303);
             return;
         }
@@ -137,7 +137,7 @@ class OrderController
             return;
         }
         if ($order['status'] !== 'draft') {
-            setFlash('warning', 'Seules les commandes en brouillon peuvent être modifiées.');
+            flash('erreur', 'Seules les commandes en brouillon peuvent être modifiées.');
             Flight::redirect('/commandes/' . $id, 303);
             return;
         }
@@ -161,18 +161,18 @@ class OrderController
         try {
             $updated = OrderModel::updateLines($id, $userId, $isAdmin, $lines);
         } catch (InvalidArgumentException) {
-            setFlash('danger', 'Une des lignes de commande n’est plus valide.');
+            flash('erreur', 'Une des lignes de commande n’est plus valide.');
             Flight::redirect('/commandes/' . $id . '/modifier', 303);
             return;
         }
         if (!$updated) {
-            setFlash('warning', 'La commande n’est plus modifiable.');
+            flash('erreur', 'La commande n’est plus modifiable.');
             Flight::redirect('/commandes/' . $id, 303);
             return;
         }
 
         unset($_SESSION['_csrf_token']);
-        setFlash('success', 'Commande mise à jour.');
+        flash('succes', 'Commande mise à jour.');
         Flight::redirect('/commandes/' . $id, 303);
     }
 
@@ -189,13 +189,13 @@ class OrderController
             || !in_array($newStatus, ['validated', 'delivered', 'cancelled'], true)
             || !OrderModel::changeStatus($id, $newStatus)
         ) {
-            setFlash('warning', 'Ce changement de statut n’est pas autorisé.');
+            flash('erreur', 'Ce changement de statut n’est pas autorisé.');
             Flight::redirect('/commandes/' . $id, 303);
             return;
         }
 
         unset($_SESSION['_csrf_token']);
-        setFlash('success', 'Le statut de la commande a été mis à jour.');
+        flash('succes', 'Le statut de la commande a été mis à jour.');
         Flight::redirect('/commandes/' . $id, 303);
     }
 
@@ -274,7 +274,7 @@ class OrderController
         array $lines,
         array $errors
     ): void {
-        Flight::render('pages/order_form', [
+        render('order_form', [
             'titre' => $title,
             'action' => $action,
             'biens' => $biens,
@@ -302,7 +302,6 @@ class OrderController
 
     private function notFound(): void
     {
-        Flight::response()->status(404);
-        Flight::render('pages/order_404', ['titre' => 'Commande introuvable']);
+        render('order_404', ['titre' => 'Commande introuvable'], 404);
     }
 }

@@ -95,6 +95,24 @@ CREATE INDEX IF NOT EXISTS idx_historique_bien
 ON historique_statuts(bien_id);
 ");
 
+$pdo->exec("
+CREATE TABLE IF NOT EXISTS orders (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    status     TEXT NOT NULL DEFAULT 'draft'
+               CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    total      REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS order_lines (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id   INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    bien_id    INTEGER NOT NULL REFERENCES biens(id),
+    quantity   INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price REAL NOT NULL CHECK (unit_price >= 0)
+);
+");
+
 $types = ['Appartement', 'Maison', 'Terrain', 'Local commercial'];
 
 $stmt = $pdo->prepare('INSERT OR IGNORE INTO types_bien (nom) VALUES (?)');

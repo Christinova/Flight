@@ -41,6 +41,7 @@ $dateFr = function (?string $d): string {
                     <td class="actions-ligne">
                         <form method="post" action="/biens/<?= (int) $b['id'] ?>/restaurer"
                               onsubmit="this.querySelector('button').disabled = true;">
+    <?= csrfField() ?>
                             <button type="submit" class="bouton petit">Restaurer</button>
                         </form>
                         <a href="/biens/<?= (int) $b['id'] ?>/supprimer-definitivement">Supprimer définitivement</a>

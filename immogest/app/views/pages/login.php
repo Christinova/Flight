@@ -8,6 +8,7 @@
 
 <form method="post" action="/connexion" class="formulaire"
       onsubmit="this.querySelector('button').disabled = true;">
+    <?= csrfField() ?>
 
     <div class="champ">
         <label for="email">Adresse e-mail</label>

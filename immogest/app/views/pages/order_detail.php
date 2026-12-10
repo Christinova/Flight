@@ -1,5 +1,3 @@
-<?php require __DIR__ . '/../include/header.php'; ?>
-
 <p><a href="/commandes">&larr; Retour aux commandes</a></p>
 <h1><?= e($titre) ?></h1>
 
@@ -59,4 +57,3 @@
     <?php endif; ?>
 </div>
 
-<?php require __DIR__ . '/../include/footer.php'; ?>
