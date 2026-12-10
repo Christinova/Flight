@@ -69,4 +69,90 @@ class ProduitModel
 
         return $produit ?: null;
     }
+        // Trouver un produit appartenant au propriétaire connecté
+    public function trouverPourGestion(int $id, int $userId): ?array
+    {
+        $sql = 'SELECT *
+                FROM produit
+                WHERE id = ?
+                AND user_id = ?
+                AND deleted_at IS NULL';
+
+        $stmt = Database::pdo()->prepare($sql);
+        $stmt->execute([$id, $userId]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    // Vérifier que la catégorie existe
+    public function categorieExiste(int $id): bool
+    {
+        $stmt = Database::pdo()->prepare(
+            'SELECT 1 FROM categorie WHERE id = ?'
+        );
+
+        $stmt->execute([$id]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    // Modifier un produit
+    public function modifier(int $id, int $userId, array $d): bool
+    {
+        $sql = 'UPDATE produit
+                SET categorie_id = ?,
+                    titre = ?,
+                    description = ?,
+                    adresse = ?,
+                    ville = ?,
+                    prix = ?,
+                    unite_prix = ?,
+                    statut = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                AND user_id = ?
+                AND deleted_at IS NULL';
+
+        $stmt = Database::pdo()->prepare($sql);
+
+        $stmt->execute([
+            $d['categorie_id'],
+            $d['titre'],
+            $d['description'],
+            $d['adresse'],
+            $d['ville'],
+            $d['prix'],
+            $d['unite_prix'],
+            $d['statut'],
+            $id,
+            $userId
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    // Mettre un produit à la corbeille
+    public function mettreALaCorbeille(int $id, int $userId): ?string
+    {
+        $sql = 'UPDATE produit
+                SET deleted_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                AND user_id = ?
+                AND deleted_at IS NULL';
+
+        $stmt = Database::pdo()->prepare($sql);
+        $stmt->execute([$id, $userId]);
+
+        if ($stmt->rowCount() === 0) {
+            return null;
+        }
+
+        $lecture = Database::pdo()->prepare(
+            'SELECT titre FROM produit WHERE id = ? AND user_id = ?'
+        );
+
+        $lecture->execute([$id, $userId]);
+
+        return $lecture->fetchColumn() ?: null;
+    }
 }
