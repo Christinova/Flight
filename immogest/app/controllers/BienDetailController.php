@@ -1,24 +1,25 @@
 <?php
-
-require_once __DIR__ . '/../models/BienModel.php';
-
 class BienDetailController
 {
-    public function show(int $id): void
+    public function show(string $id): void
     {
-        $userId = (int) $_SESSION['user']['id'];
-        $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
-        $bien = BienModel::findById($id, $userId, $isAdmin);
+        $biens = new BienModel();
+        $bien = $biens->trouverDetail((int) $id);
 
-        if ($bien === null) {
-            Flight::response()->status(404);
-            Flight::render('pages/404', ['titre' => 'Bien introuvable']);
-            return;
+        $estAdmin = currentRole() === 'admin';
+        $estProprietaire = $bien !== null && (int) $bien['user_id'] === (int) $_SESSION['user']['id'];
+
+        if ($bien === null || (!$estAdmin && !$estProprietaire)) {
+            abort(404, '404', ['titre' => 'Page introuvable']);
         }
 
-        Flight::render('pages/bien_detail', [
-            'titre' => $bien['titre'],
-            'bien' => $bien,
+        render('bien_detail', [
+            'titre'        => $bien['titre'],
+            'bien'         => $bien,
+            'historique'   => $biens->historique((int) $bien['id']),
+            'statuts'      => BienModel::STATUTS,
+            'peutModifier' => $estProprietaire,
+            'estAdmin'     => $estAdmin,
         ]);
     }
 }

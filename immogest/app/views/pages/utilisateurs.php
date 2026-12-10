@@ -1,29 +1,22 @@
-<?php require __DIR__ . '/../include/header.php'; ?>
-
 <h1>Utilisateurs</h1>
-<div class="table-defilante">
+
+<?php if (!$users): ?>
+    <p>Aucun utilisateur pour le moment.</p>
+<?php else: ?>
     <table class="tableau">
         <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Adresse e-mail</th>
-                <th>Rôle</th>
-                <th>État</th>
-                <th>Créé le</th>
-            </tr>
+            <tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Inscrit le</th></tr>
         </thead>
         <tbody>
-            <?php foreach ($users as $user): ?>
-                <tr>
-                    <td><?= e($user['nom']) ?></td>
-                    <td><?= e($user['email']) ?></td>
-                    <td><?= e($user['role']) ?></td>
-                    <td><?= (int) $user['actif'] === 1 ? 'Actif' : 'Désactivé' ?></td>
-                    <td><?= e($user['created_at']) ?></td>
-                </tr>
-            <?php endforeach; ?>
+        <?php foreach ($users as $u): ?>
+            <tr>
+                <td><?= e($u['nom']) ?></td>
+                <td><?= e($u['email']) ?></td>
+                <td><?= e($u['role']) ?></td>
+                <td><?= $u['actif'] ? 'Actif' : 'Désactivé' ?></td>
+                <td><?= e($u['created_at']) ?></td>
+            </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
-</div>
-
-<?php require __DIR__ . '/../include/footer.php'; ?>
+<?php endif; ?>

@@ -1,17 +1,27 @@
-<?php require __DIR__ . '/../include/header.php'; ?>
-
 <h1>Connexion</h1>
-<form class="formulaire" action="/connexion" method="post">
+
+<?php if ($erreur): ?>
+    <div class="flash flash-erreur" role="alert">
+        <strong>Erreur :</strong> <?= e($erreur) ?>
+    </div>
+<?php endif; ?>
+
+<form method="post" action="/connexion" class="formulaire"
+      onsubmit="this.querySelector('button').disabled = true;">
+
     <div class="champ">
         <label for="email">Adresse e-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email" required>
+        <input type="text" inputmode="email" id="email" name="email" maxlength="150" required
+               autocomplete="email" value="<?= e($anciens['email'] ?? '@gmail.com') ?>"
+               onfocus="var i=this;setTimeout(function(){if(i.value==='@gmail.com'){i.setSelectionRange(0,0);}},0);">
     </div>
+
     <div class="champ">
         <label for="mot_de_passe">Mot de passe</label>
-        <input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="current-password" required>
+        <input type="password" id="mot_de_passe" name="mot_de_passe" required
+               autocomplete="current-password">
     </div>
-    <button class="bouton" type="submit">Se connecter</button>
-</form>
-<p>Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
 
-<?php require __DIR__ . '/../include/footer.php'; ?>
+    <button type="submit" class="bouton">Se connecter</button>
+    <a href="/inscription">Pas encore de compte ?</a>
+</form>

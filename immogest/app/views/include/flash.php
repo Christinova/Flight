@@ -1,5 +1,6 @@
-<?php if ($flashMessage = getFlash()): ?>
-    <div class="alert alert-<?= e($flashMessage['type']) ?>" role="status">
-        <?= e($flashMessage['message']) ?>
+<?php foreach (pullFlashes() as $flash): ?>
+    <div class="flash flash-<?= e($flash['type']) ?>" role="status">
+        <strong><?= $flash['type'] === 'succes' ? 'Succès :' : 'Erreur :' ?></strong>
+        <?= e($flash['message']) ?>
     </div>
-<?php endif; ?>
+<?php endforeach; ?>
