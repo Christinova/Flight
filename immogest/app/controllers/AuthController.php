@@ -10,62 +10,72 @@ class AuthController
 
     public function register(): void
     {
-        $nom = $_POST['nom'] ?? null;
-        $email = $_POST['email'] ?? null;
-        $password = $_POST['mot_de_passe'] ?? null;
-        $confirmation = $_POST['confirmation'] ?? null;
+        $nomBrut = $_POST['nom'] ?? '';
+        $emailBrut = $_POST['email'] ?? '';
+        $passwordBrut = $_POST['mot_de_passe'] ?? '';
+        $confirmationBrute = $_POST['confirmation'] ?? '';
+        $nom = is_string($nomBrut) ? trim($nomBrut) : '';
+        $email = is_string($emailBrut) ? strtolower(trim($emailBrut)) : '';
+        $password = is_string($passwordBrut) ? $passwordBrut : '';
+        $confirmation = is_string($confirmationBrute) ? $confirmationBrute : '';
+        $erreurs = [];
 
-        if (
-            !is_string($nom)
-            || !is_string($email)
-            || !is_string($password)
-            || !is_string($confirmation)
-        ) {
-            setFlash('danger', 'Veuillez remplir correctement le formulaire.');
-            Flight::redirect('/inscription', 303);
+        if (mb_strlen($nom) < 2 || mb_strlen($nom) > 100) {
+            $erreurs['nom'] = 'Le nom doit contenir entre 2 et 100 caractères.';
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
+            $erreurs['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+        if (mb_strlen($password) < 8 || strlen($password) > 72) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères et au maximum 72 octets.';
+        } elseif ($password !== $confirmation) {
+            $erreurs['confirmation'] = 'La confirmation ne correspond pas au mot de passe.';
+        }
+
+        $users = new UserModel();
+        if (!isset($erreurs['email']) && $users->findByEmail($email) !== null) {
+            $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
+        if ($erreurs !== []) {
+            render('register', [
+                'titre' => 'Créer un compte',
+                'erreurs' => $erreurs,
+                'anciens' => ['nom' => $nom, 'email' => $email],
+            ], 422);
             return;
         }
 
-        $nom = trim($nom);
-        $email = strtolower(trim($email));
-
-        if ($nom === '' || strlen($nom) > 100) {
-            setFlash('danger', 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.');
-            Flight::redirect('/inscription', 303);
+        try {
+            $userId = $users->create($nom, $email, password_hash($password, PASSWORD_DEFAULT));
+        } catch (PDOException $e) {
+            render('register', [
+                'titre' => 'Créer un compte',
+                'erreurs' => ['email' => 'Cette adresse e-mail est déjà utilisée.'],
+                'anciens' => ['nom' => $nom, 'email' => $email],
+            ], 422);
             return;
         }
 
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            setFlash('danger', 'Veuillez saisir une adresse e-mail valide.');
-            Flight::redirect('/inscription', 303);
-            return;
+        try {
+            $token = (new EmailVerificationModel())->creerJeton($userId, $email);
+            EmailOutbox::envoyerLienVerification($email, $token);
+        } catch (Throwable $e) {
+            error_log('Échec de préparation du message de vérification.');
+            flash('erreur', 'Le compte est créé, mais le lien de vérification n’a pas pu être préparé. Vous pourrez le renvoyer depuis cette page.');
         }
 
-        if (strlen($password) < 8 || strlen($password) > 72) {
-            setFlash('danger', 'Le mot de passe doit contenir entre 8 et 72 octets.');
-            Flight::redirect('/inscription', 303);
-            return;
-        }
-
-        if ($password !== $confirmation) {
-            setFlash('danger', 'Les deux mots de passe ne correspondent pas.');
-            Flight::redirect('/inscription', 303);
-            return;
-        }
-
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-        if ($passwordHash === false) {
-            throw new RuntimeException('Impossible de hacher le mot de passe.');
-        }
-
-        if (!UserModel::create($nom, $email, $passwordHash)) {
-            setFlash('danger', 'Un compte utilise déjà cette adresse e-mail.');
-            Flight::redirect('/inscription', 303);
-            return;
-        }
-
-        setFlash('success', 'Votre compte a été créé. Vous pouvez vous connecter.');
-        Flight::redirect('/connexion', 303);
+        session_regenerate_id(true);
+        $_SESSION['user'] = [
+            'id' => $userId,
+            'nom' => $nom,
+            'email' => $email,
+            'role' => 'agent',
+            'email_verified_at' => null,
+        ];
+        $_SESSION['derniere_activite'] = time();
+        flash('succes', 'Votre compte est créé. Confirmez votre adresse e-mail pour accéder aux annonces et aux autres fonctions.');
+        Flight::redirect('/verification', 303);
     }
 
     // ---------- Connexion ----------

@@ -156,12 +156,14 @@ La création d'une commande commence au statut `draft`; le journal enregistre ch
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du commit de jalon : à renseigner après le commit**
+
+**Vérification de démonstration :** le 11/12/2026, parcours exécutés dans Firefox sur une copie temporaire de la base : inscription et vérification par le lien de la boîte locale, demande de réinitialisation et changement de mot de passe, connexion échouée visible dans le journal admin, puis refus 403 du journal pour un compte agent. Initialisation SQL, ajout des comptes de démonstration et promotion admin vérifiés. La base de développement n'a pas été modifiée.
 
 ---
 
