@@ -15,13 +15,15 @@ class OrderController
     {
         $userId = (int) $_SESSION['user']['id'];
         $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
+        $filtreRetard = ($_GET['retard'] ?? '') === '1';
 
         render('orders', [
             'titre' => 'Commandes',
-            'orders' => OrderModel::getByUser($userId, $isAdmin),
+            'orders' => OrderModel::getByUser($userId, $isAdmin, $filtreRetard),
             'statusLabels' => self::STATUS_LABELS,
             'userId' => $userId,
             'isAdmin' => $isAdmin,
+            'filtreRetard' => $filtreRetard,
             'csrfToken' => $this->csrfToken(),
         ]);
     }

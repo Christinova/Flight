@@ -42,6 +42,7 @@ class DashboardController
         $modele = new DashboardModel();
         $biens = $modele->statistiquesBiens($userId, $debutJourUtc, $debutDemainUtc);
         $locations = $modele->statistiquesLocations($debutJourUtc, $debutDemainUtc);
+        $alertes = $modele->alertes();
 
         $seriesBiens = $modele->creationsParPeriode(
             'biens', $userId, $debutPeriodeUtc, $finPeriodeUtc, $formatPeriode, $decalageSql
@@ -82,6 +83,7 @@ class DashboardController
             'periode' => $periode,
             'biens' => $biens,
             'locations' => $locations,
+            'alertes' => $alertes,
             'points' => $points,
             'porteeBiens' => $userId === null ? 'tous les agents' : 'vos biens',
         ]);

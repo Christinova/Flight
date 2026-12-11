@@ -38,6 +38,7 @@ class ProduitController
         $categorieId = is_string($categorieBrute) && ctype_digit($categorieBrute)
             ? (int) $categorieBrute
             : 0;
+        $filtreStockBas = ($_GET['stock_bas'] ?? '') === '1';
 
         $produitModel = new ProduitModel();
 
@@ -49,7 +50,8 @@ class ProduitController
 
         $produits = $produitModel->lister(
             $recherche,
-            $categorieId
+            $categorieId,
+            $filtreStockBas
         );
 
         render('produit', [
@@ -57,7 +59,8 @@ class ProduitController
             'produits' => $produits,
             'categories' => $categories,
             'recherche' => $recherche,
-            'categorieSelectionnee' => $categorieId
+            'categorieSelectionnee' => $categorieId,
+            'filtreStockBas' => $filtreStockBas,
         ]);
     }
 }

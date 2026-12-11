@@ -20,6 +20,38 @@
     </form>
 </header>
 
+<section class="dashboard-section dashboard-alertes" aria-labelledby="titre-alertes">
+    <div class="dashboard-section-entete">
+        <div>
+            <h2 id="titre-alertes">Alertes à traiter</h2>
+            <p>Les seuils sont calculés à partir des annonces disponibles et des commandes en base.</p>
+        </div>
+    </div>
+    <?php if ($alertes['categories_stock_bas'] === 0 && $alertes['commandes_en_retard'] === 0): ?>
+        <p class="dashboard-alerte dashboard-alerte-ok" role="status">
+            <span aria-hidden="true">✓</span>
+            <span>Aucune catégorie de location en stock bas et aucune commande en retard.</span>
+        </p>
+    <?php else: ?>
+        <ul class="dashboard-alerte-liste">
+            <?php if ($alertes['categories_stock_bas'] > 0): ?>
+                <li class="dashboard-alerte" role="alert">
+                    <span class="dashboard-alerte-icone" aria-hidden="true">⚠</span>
+                    <span><?= (int) $alertes['categories_stock_bas'] ?> catégorie(s) de location ont <?= DashboardModel::SEUIL_STOCK_BAS ?> annonces disponibles ou moins.</span>
+                    <a class="bouton secondaire" href="/produits?stock_bas=1">Voir les annonces des catégories concernées</a>
+                </li>
+            <?php endif; ?>
+            <?php if ($alertes['commandes_en_retard'] > 0): ?>
+                <li class="dashboard-alerte" role="alert">
+                    <span class="dashboard-alerte-icone" aria-hidden="true">⏰</span>
+                    <span><?= (int) $alertes['commandes_en_retard'] ?> commande(s) validée(s) attend(ent) une livraison depuis <?= DashboardModel::DELAI_COMMANDE_RETARD_JOURS ?> jours ou plus.</span>
+                    <a class="bouton secondaire" href="/commandes?retard=1">Voir les commandes en retard</a>
+                </li>
+            <?php endif; ?>
+        </ul>
+    <?php endif; ?>
+</section>
+
 <section class="dashboard-section" aria-labelledby="titre-biens">
     <div class="dashboard-section-entete">
         <div>

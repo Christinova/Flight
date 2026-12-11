@@ -9,7 +9,7 @@ class ProduitModel
         return Database::pdo()->query($sql)->fetchAll();
     }
 
-    public function lister(string $recherche = '', int $categorieId = 0): array
+    public function lister(string $recherche = '', int $categorieId = 0, bool $stockBas = false): array
     {
         $sql = 'SELECT
                     p.*,
@@ -40,6 +40,17 @@ class ProduitModel
         if ($categorieId > 0) {
             $sql .= ' AND p.categorie_id = ?';
             $params[] = $categorieId;
+        }
+
+        if ($stockBas) {
+            $sql .= " AND p.categorie_id IN (
+                SELECT categorie_id
+                FROM produit
+                WHERE deleted_at IS NULL AND statut = 'disponible'
+                GROUP BY categorie_id
+                HAVING COUNT(*) <= ?
+            )";
+            $params[] = DashboardModel::SEUIL_STOCK_BAS;
         }
 
         $sql .= ' ORDER BY p.created_at DESC, p.id DESC';

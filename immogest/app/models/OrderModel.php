@@ -13,7 +13,7 @@ class OrderModel
         'cancelled' => [],
     ];
 
-    public static function getByUser(int $userId, bool $isAdmin): array
+    public static function getByUser(int $userId, bool $isAdmin, bool $enRetard = false): array
     {
         $pdo = Database::pdo();
         $sql = 'SELECT o.id, o.user_id, o.status, o.total, o.created_at,
@@ -25,6 +25,13 @@ class OrderModel
         if (!$isAdmin) {
             $sql .= ' WHERE o.user_id = :user_id';
             $parameters['user_id'] = $userId;
+        }
+
+        if ($enRetard) {
+            $sql .= $isAdmin ? ' WHERE ' : ' AND ';
+            $sql .= "o.status = 'validated'
+                     AND o.created_at <= datetime('now', :delai_retard)";
+            $parameters['delai_retard'] = '-' . DashboardModel::DELAI_COMMANDE_RETARD_JOURS . ' days';
         }
 
         $sql .= ' ORDER BY o.created_at DESC, o.id DESC';

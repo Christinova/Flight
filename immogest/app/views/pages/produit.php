@@ -12,6 +12,7 @@
 
 
 <form method="get" action="/produits" class="produits-filtres">
+    <?php if ($filtreStockBas): ?><input type="hidden" name="stock_bas" value="1"><?php endif; ?>
 
     <div class="champ">
         <label for="q">Quel logement recherchez-vous ?</label>
@@ -51,6 +52,13 @@
     </button>
 
 </form>
+
+<?php if ($filtreStockBas): ?>
+    <p class="dashboard-alerte-info" role="status">
+        Filtre actif : annonces disponibles dans les catégories qui comptent <?= DashboardModel::SEUIL_STOCK_BAS ?> annonces ou moins.
+        <a href="/produits">Retirer ce filtre</a>
+    </p>
+<?php endif; ?>
 
 
 <div class="produits-titre">

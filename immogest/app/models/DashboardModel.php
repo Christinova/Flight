@@ -2,6 +2,39 @@
 
 class DashboardModel
 {
+    public const SEUIL_STOCK_BAS = 3;
+    public const DELAI_COMMANDE_RETARD_JOURS = 7;
+
+    public function alertes(): array
+    {
+        $stock = Database::pdo()->prepare(
+            "SELECT COUNT(*) FROM (
+                SELECT c.id
+                FROM categorie AS c
+                LEFT JOIN produit AS p
+                    ON p.categorie_id = c.id
+                    AND p.deleted_at IS NULL
+                    AND p.statut = 'disponible'
+                GROUP BY c.id
+                HAVING COUNT(p.id) <= :seuil
+            )"
+        );
+        $stock->execute(['seuil' => self::SEUIL_STOCK_BAS]);
+
+        $commandes = Database::pdo()->prepare(
+            "SELECT COUNT(*)
+             FROM orders
+             WHERE status = 'validated'
+               AND created_at <= datetime('now', :delai)"
+        );
+        $commandes->execute(['delai' => '-' . self::DELAI_COMMANDE_RETARD_JOURS . ' days']);
+
+        return [
+            'categories_stock_bas' => (int) $stock->fetchColumn(),
+            'commandes_en_retard' => (int) $commandes->fetchColumn(),
+        ];
+    }
+
     public function statistiquesBiens(?int $userId, string $debutJourUtc, string $debutDemainUtc): array
     {
         $sql = "SELECT
