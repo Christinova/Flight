@@ -3,73 +3,11 @@ require __DIR__ . '/../models/Database.php';
 
 $pdo = Database::pdo();
 
-$pdo->exec("
-
-CREATE TABLE IF NOT EXISTS users (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom          TEXT NOT NULL,
-    email        TEXT NOT NULL UNIQUE,
-    mot_de_passe TEXT NOT NULL,
-    role         TEXT NOT NULL DEFAULT 'agent' CHECK (role IN ('agent', 'admin')),
-    actif        INTEGER NOT NULL DEFAULT 1,
-    email_verified_at TEXT NULL,
-    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS types_bien (
-    id  INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom TEXT NOT NULL UNIQUE
-);
-
-CREATE TABLE IF NOT EXISTS biens (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id    INTEGER NOT NULL REFERENCES users(id),
-    type_id    INTEGER NOT NULL REFERENCES types_bien(id),
-    titre      TEXT NOT NULL,
-    adresse    TEXT NOT NULL,
-    ville      TEXT NOT NULL,
-    surface    REAL NOT NULL,
-    prix       REAL NOT NULL,
-    statut     TEXT NOT NULL DEFAULT 'disponible'
-               CHECK (statut IN ('disponible', 'reserve', 'vendu')),
-    deleted_at TEXT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NULL
-);
-
-CREATE TABLE IF NOT EXISTS tentatives_connexion (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    email      TEXT NOT NULL,
-    ip         TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS categorie (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom         TEXT NOT NULL UNIQUE,
-    description TEXT NULL,
-    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS produit (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id      INTEGER NOT NULL REFERENCES users(id),
-    categorie_id INTEGER NOT NULL REFERENCES categorie(id),
-    titre        TEXT NOT NULL,
-    description  TEXT NOT NULL,
-    adresse      TEXT NULL,
-    ville        TEXT NULL,
-    prix         REAL NOT NULL,
-    unite_prix   TEXT NOT NULL DEFAULT 'mois'
-                 CHECK (unite_prix IN ('jour', 'semaine', 'mois')),
-    statut       TEXT NOT NULL DEFAULT 'disponible'
-                 CHECK (statut IN ('disponible', 'reserve', 'loue', 'indisponible')),
-    deleted_at   TEXT NULL,
-    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at   TEXT NULL
-);
-
-");
+$schema = file_get_contents(__DIR__ . '/schema.sql');
+if ($schema === false) {
+    throw new RuntimeException('Impossible de lire app/database/schema.sql.');
+}
+$pdo->exec($schema);
 
 // Migration additive pour les bases créées avant la vérification des adresses.
 $colonnesUsers = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
@@ -78,95 +16,6 @@ if (!in_array('email_verified_at', $colonnesUsers, true)) {
     // Les comptes déjà existants sont considérés comme vérifiés pour préserver leur accès.
     $pdo->exec('UPDATE users SET email_verified_at = CURRENT_TIMESTAMP');
 }
-
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS email_verification_tokens (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    target_email TEXT NOT NULL,
-    token_hash   TEXT NOT NULL UNIQUE,
-    expires_at   TEXT NOT NULL,
-    used_at      TEXT NULL,
-    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_email_verification_user_created
-ON email_verification_tokens(user_id, created_at);
-
-CREATE TABLE IF NOT EXISTS email_verification_requests (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_email_verification_requests_user_date
-ON email_verification_requests(user_id, requested_at);
-");
-
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS journal_actions (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id    INTEGER NOT NULL REFERENCES users(id),
-    action     TEXT NOT NULL,
-    bien_id    INTEGER NULL,
-    details    TEXT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-");
-
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS historique_statuts (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    bien_id        INTEGER NOT NULL REFERENCES biens(id),
-    ancien_statut  TEXT NULL,
-    nouveau_statut TEXT NOT NULL,
-    user_id        INTEGER NOT NULL REFERENCES users(id),
-    created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_historique_bien
-ON historique_statuts(bien_id);
-");
-
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS orders (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id    INTEGER NOT NULL REFERENCES users(id),
-    status     TEXT NOT NULL DEFAULT 'draft'
-               CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
-    total      REAL NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE TABLE IF NOT EXISTS order_lines (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    order_id   INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-    bien_id    INTEGER NOT NULL REFERENCES biens(id),
-    quantity   INTEGER NOT NULL CHECK (quantity > 0),
-    unit_price REAL NOT NULL CHECK (unit_price >= 0)
-);
-CREATE INDEX IF NOT EXISTS idx_order_lines_bien ON order_lines(bien_id);
-");
-
-$pdo->exec("
-CREATE TABLE IF NOT EXISTS password_reset_tokens (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    token_hash TEXT NOT NULL UNIQUE,
-    expires_at TEXT NOT NULL,
-    used_at    TEXT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_password_reset_user_created
-ON password_reset_tokens(user_id, created_at);
-
-CREATE TABLE IF NOT EXISTS password_reset_requests (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
-    ip           TEXT NOT NULL,
-    requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE INDEX IF NOT EXISTS idx_password_reset_requests_ip_date
-ON password_reset_requests(ip, requested_at);
-");
 
 $seed = file_get_contents(__DIR__ . '/seed.sql');
 if ($seed === false) {

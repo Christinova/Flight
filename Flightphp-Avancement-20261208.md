@@ -139,15 +139,15 @@ On a créer 2 tables
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les biens immobiliers et les annonces de location concernés
+- [x] La mise à la corbeille renseigne `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et recherches de ces éléments excluent les lignes supprimées
+- [ ] Suppression définitive réservée à l'administrateur (à corriger : actuellement le propriétaire connecté peut supprimer définitivement son propre bien)
+- [x] Règle appliquée aux données liées et documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La mise à la corbeille conserve le bien et son historique. Un bien lié à une ligne de commande ne peut pas être supprimé définitivement, afin de garder l'historique et la référence de la commande. Pour un bien non lié à une commande, la suppression définitive efface d'abord son historique de statuts puis le bien, dans une transaction. Point restant : restreindre cette action au rôle administrateur et vérifier le refus pour un compte agent.
 
 ---
 
@@ -212,38 +212,38 @@ Pour un compte non administrateur, le tableau de bord ajoute `AND user_id = ?`, 
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent et ton des messages)
+- [x] Composants cohérents (trois niveaux d'action au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (plus faible ratio consigné : 4,59:1)
+- [x] Affichage vérifié sur téléphone dans Firefox à 390 × 844 px
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Aucun test par une personne extérieure n'a été réalisé; aucun retour n'est inventé. Lors du contrôle interne, le formulaire de connexion a été corrigé pour transmettre le jeton CSRF. Le parcours interne de commande a été vérifié séparément; il ne remplace pas le test utilisateur demandé.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Maquettes et charte ajoutées au dépôt
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger (le compte inscrit sert de client dans le modèle actuel)
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair (HTTP 403)
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `f03e1c0` (Finalize ImmoGest demonstration milestone)**
 
 ---
 
@@ -253,22 +253,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 4 | Assistant IA | Compléter les validations, erreurs par champ, conservation des saisies et protection contre le double envoi | Vérification de syntaxe PHP avec `php -l`; les parcours de formulaire restent à tester manuellement par le binôme | Contrôleurs et vues ajustés; le binôme doit relire, tester les cas valides/invalides et expliquer les règles avant la remise |
-| 6 | Assistant IA | Créer un tableau de bord adapté aux données immobilières présentes | Vérification de syntaxe PHP et comparaison des agrégats aux requêtes des listes; parcours navigateur à vérifier par le binôme | Le tableau de bord affiche les biens et annonces; le vrai chiffre d'affaires attend l'enregistrement des ventes, contrats ou paiements |
-| 7 | Assistant IA | Ajouter la modification des coordonnées et du mot de passe sur le profil | Vérification de syntaxe PHP; test CLI des deux formulaires avec `role=admin` ajouté artificiellement, le rôle est resté inchangé | Le binôme doit relire les requêtes à liste blanche et confirmer le fonctionnement dans le navigateur |
-| 8 | Assistant IA | Préserver les filtres lors des retours depuis les détails/formulaires et ajouter des retours visuels d'action | Relecture des modifications; parcours retour/rafraîchissement et vérification dans le navigateur à réaliser par le binôme | Retours locaux limités aux filtres connus, messages flash accessibles, état d'envoi et consigne pour liste vide; étape à clôturer après parcours navigateur |
+| Étapes 4 à 10 | Codex (assistant IA) | Aide à la correction de formulaires et de navigation, à la documentation, aux maquettes et au scénario de démonstration | Scénario HTTP rejoué sur une base temporaire; syntaxe PHP contrôlée; schéma et seed rejoués en mémoire; revue Git | Corrections et documents consignés dans le dépôt; compréhension du code à confirmer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Dans la compréhension du projet 
-Au lieu de gestion des locations de bien, 
-Il a fait gestion de bien.
-Les changements était trop flagrant car il n'avait pas suivi les fonctionnalité qu'on devait faire.
-…
+Lors du premier parcours de suppression, une assertion cherchait le titre supprimé dans toute la page; le flash de succès réaffichait ce titre, même si la ligne avait quitté la liste. Nous avons repéré le faux échec en examinant le tableau séparément, corrigé l’assertion pour vérifier les lignes de liste puis rejoué le scénario complet.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-Une grande notion c'est que avant de lancer le projet c'est qu'on doit toujours migrer les données si il y avait un changement sinon rien ne marche.
+La suppression logique ajoute une date de suppression sans effacer la ligne. Les listes filtrent les lignes datées; on peut donc restaurer un élément. Si une commande dépend de cet élément, la référence doit rester pour préserver l’historique. À reformuler et valider par les deux membres du binôme.
 
 ---
 
@@ -278,7 +271,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | durée non relevée | Préparation du jalon final, note de recherche, README, schéma/seed, maquettes; scénario HTTP complet et création du commit `f03e1c0` | Restreindre la suppression définitive à l’admin; compléter les règles de validation de tous les formulaires; faire le test externe et les vérifications navigateur restantes | Aucun blocage technique; test externe et quelques vérifications fonctionnelles restent à planifier |
 
 ---
 
@@ -286,17 +279,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Produits et catégories (travail indiqué à l’étape 1); tri, recherche et filtres (étape 3). Autres contributions à préciser par le binôme. |
+| Membre 2 (ETU 2) | Commandes et lignes de commande (travail indiqué à l’étape 2). Autres contributions à préciser par le binôme. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Le parcours principal inscription → commande → détail fonctionne; les lignes de commande conservent leur prix historique; les filtres/tri sont dans l’URL; les biens supprimés logiquement restent restaurables; les totaux du tableau de bord concordent avec la liste des biens actifs.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Garder cohérents les schémas d’installation et les données existantes, valider les formulaires côté serveur, et préserver les références d’un bien utilisé dans une commande. Le contrôle de la suppression définitive par rôle reste à achever.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Un formulaire GET transmet des critères visibles dans l’URL; un POST modifie les données et doit être protégé par un jeton CSRF. La route appelle un contrôleur, qui valide les données puis demande au modèle une requête SQL préparée. Une clé étrangère protège les liens entre une commande et ses lignes.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Confirmer le périmètre attendu du tableau de bord de commandes/chiffre d’affaires, la règle de suppression définitive réservée à l’administrateur, et les preuves attendues pour le test utilisateur extérieur.

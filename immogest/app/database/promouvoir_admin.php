@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require __DIR__ . '/../models/Database.php';
+require __DIR__ . '/../models/AuditLogModel.php';
 
 $email = strtolower(trim($argv[1] ?? ''));
 if ($email === '') {
@@ -13,9 +14,41 @@ if ($email === '') {
     exit(1);
 }
 
-$stmt = Database::pdo()->prepare("UPDATE users SET role = 'admin' WHERE email = ?");
-$stmt->execute([$email]);
+$pdo = Database::pdo();
+$pdo->beginTransaction();
+try {
+    $lecture = $pdo->prepare('SELECT id, role FROM users WHERE email = ?');
+    $lecture->execute([$email]);
+    $user = $lecture->fetch(PDO::FETCH_ASSOC);
 
-echo $stmt->rowCount() === 1
-    ? "OK : $email est maintenant admin.\n"
-    : "Aucun compte avec cet e-mail.\n";
+    if (!$user) {
+        $pdo->rollBack();
+        echo "Aucun compte avec cet e-mail.\n";
+        exit(0);
+    }
+
+    if ($user['role'] === 'admin') {
+        $pdo->commit();
+        echo "Ce compte est déjà administrateur.\n";
+        exit(0);
+    }
+
+    $pdo->prepare("UPDATE users SET role = 'admin' WHERE id = ?")
+        ->execute([(int) $user['id']]);
+    AuditLogModel::enregistrer(
+        (int) $user['id'],
+        'role_modifie',
+        'utilisateur',
+        (int) $user['id'],
+        (string) $user['role'],
+        'admin',
+        $pdo
+    );
+    $pdo->commit();
+    echo "OK : le rôle du compte a été modifié.\n";
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    throw $e;
+}

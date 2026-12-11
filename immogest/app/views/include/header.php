@@ -29,6 +29,7 @@
                     <li><a href="/corbeille">Corbeille</a></li>
                     <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
                         <li><a href="/utilisateurs">Utilisateurs</a></li>
+                        <li><a href="/admin/journal">Journal</a></li>
                     <?php endif; ?>
                 <?php endif; ?>
                 <li>

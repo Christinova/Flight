@@ -256,6 +256,11 @@ class AuthController
 
         if (!$ok) {
             $tentatives->enregistrerEchec($email, $ip);
+            AuditLogModel::enregistrer(
+                $user !== null ? (int) $user['id'] : null,
+                'connexion_echouee',
+                'authentification'
+            );
             // Message volontairement identique pour : e-mail inconnu,
             // mauvais mot de passe, compte désactivé.
             render('login', [
