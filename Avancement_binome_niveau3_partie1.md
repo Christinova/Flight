@@ -10,7 +10,7 @@
 |---|---|
 | Membre 1 (user git) | Christinova |
 | ETU 1 (numéro étudiant du membre 1) | ETU003992 |
-| Membre 2 (user git) | ashNiavo |
+| Membre 2 (user git) | AshNiavo |
 | ETU 2 (numéro étudiant du membre 2) | ETU004080 |
 | Contexte choisi (gargote, papeterie, autre) | Immobilier |
 | Nom du projet | Immogest |
@@ -38,8 +38,8 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | En cours | 11/12/26 |
 | 2 | Vérification de l'adresse e-mail | En cours | 11/12/26 |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
+| 3 | Journal des actions sensibles | En cours | … |
+| 4 | Historique des changements de statut des commandes | Terminé | 11/12/26 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
 
@@ -94,19 +94,23 @@ Le jeton est aléatoire (256 bits), seul son SHA-256 est stocké en base, il exp
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma (nom réel : `journal_actions`, déclarée dans `app/database/init.php`) | [x] | 08/12/26 | ETU 1 |
+| Connexions échouées enregistrées dans le journal d'audit | [ ] Échec au test : le modèle en instance écrit dans `tentatives_connexion`, mais le contrôleur appelle des méthodes statiques incompatibles; aucun événement n'est envoyé à `journal_actions` | 11/12/26 | test CLI (ETU à confirmer) |
+| Suppressions (logiques et définitives) enregistrées | [x] | 08/12/26 | ETU 1 |
+| Changements de rôle enregistrés | [ ] Pas de journalisation; à implémenter | — | — |
+| Écran `/admin/journal` réservé à l'administrateur | [ ] À faire | — | — |
+| Liste paginée avec filtre par action, utilisateur et date | [ ] À faire | — | — |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] Revue du modèle : seuls l'identifiant, l'action, l'identifiant du bien, son titre et la date sont écrits | 11/12/26 | revue à valider par le binôme |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `bien_supprime` | Garder une trace de la mise à la corbeille et identifier le bien et l'utilisateur concernés. |
+| `bien_restaure` | Savoir quand un élément a été restauré et par quel utilisateur. |
+| `bien_supprime_definitivement` | Garder une trace d'une suppression irréversible pour faciliter l'audit et le diagnostic. |
+
+Les échecs de connexion ne sont pas encore présents dans `journal_actions`. La table `tentatives_connexion` conserve l'e-mail, l'adresse IP et l'heure pour la limitation des essais; elle ne conserve pas de mot de passe ni de jeton. Test réalisé le 11/12/26 sur une base SQLite en mémoire : l'appel d'instance `enregistrerEchec()` crée une ligne dans `tentatives_connexion` (1 ligne), tandis que `journal_actions` reste vide (0 ligne). Les appels statiques du contrôleur échouent : `compterEchecsRecents()` est indéfinie et `enregistrerEchec()` ne peut pas être appelée statiquement. Le parcours HTTP de connexion échouée n'a donc pas été validé; il faut harmoniser le contrôleur et le modèle, puis le retester.
 
 ---
 
@@ -114,16 +118,21 @@ Le jeton est aléatoire (256 bits), seul son SHA-256 est stocké en base, il exp
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] `order_status_history` ajoutée par `app/database/init.php` | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Enregistrement automatique à chaque changement de statut | [x] Transition et insertion d'historique dans la même transaction | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Affichage chronologique dans le détail d'une commande | [x] Ordre chronologique, ancien/nouveau statut, date et nom de l'acteur | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] Contrôle dans le modèle et accès à la route réservé à l'administrateur | 11/12/26 | Prototype assisté IA, ETU à confirmer |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `draft` (brouillon) | `validated` (validée), `cancelled` (annulée) | Administrateur |
+| `validated` (validée) | `delivered` (livrée), `cancelled` (annulée) | Administrateur |
+| `delivered` (livrée) | Aucune (statut final) | Aucun changement |
+| `cancelled` (annulée) | Aucune (statut final) | Aucun changement |
+
+La création d'une commande commence au statut `draft`; le journal enregistre chaque changement ultérieur. Le changement et son entrée d'historique sont atomiques. La route POST est protégée par `AuthMiddleware` et `RoleMiddleware('admin')`; le modèle refuse aussi toute transition absente de la matrice. Le détail affiche les changements du plus ancien au plus récent. Implémentation réalisée; le parcours n'a pas été testé dans le navigateur pendant cette mise à jour.
 
 ---
 
@@ -161,6 +170,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Assistant IA | Créer la réinitialisation du mot de passe avec jeton expirant et à usage unique | `php -l` et vérification CLI du jeton expiré, de son usage unique, de la limite de demandes et de la boîte simulée; parcours navigateur à valider par le binôme | Le binôme doit relire et expliquer le stockage haché du jeton, la durée d'une heure et la limite de cinq demandes par IP en quinze minutes |
 | 2 | Assistant IA | Ajouter la vérification d'adresse à l'inscription et au changement d'e-mail, avec accès limité avant confirmation | `php -l`; scénario CLI dans une copie temporaire : compte non vérifié, jeton valide, expiration, usage unique, conservation de l'ancienne adresse et limite de renvoi; parcours navigateur à valider par le binôme | Le binôme doit relire la migration et le flux, puis vérifier le message dans `storage/mail-outbox.log` et expliquer le hachage du jeton et l'accès limité |
+| 3 | Assistant IA | Vérifier l'état du journal et tester les appels de suivi des connexions échouées | Script CLI sur SQLite en mémoire : insertion modèle en instance réussie; appels statiques du contrôleur en échec; aucune donnée écrite dans la base locale | Résultat et défaut d'intégration consignés; l'implémentation doit encore être corrigée puis vérifiée via HTTP |
+| 4 | Assistant IA | Ajouter l'historique des changements de statut des commandes, les transitions autorisées et leur affichage dans le détail | Revue statique du modèle, des règles d'accès et des changements; aucun test d'exécution/navigateur lancé | Le binôme doit relire et tester le schéma, l'atomicité de la transition et l'affichage avant remise |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

@@ -145,6 +145,19 @@ CREATE TABLE IF NOT EXISTS order_lines (
 ");
 
 $pdo->exec("
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id    INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    old_status  TEXT NOT NULL CHECK (old_status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    new_status  TEXT NOT NULL CHECK (new_status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_order_status_history_order_date
+    ON order_status_history(order_id, created_at, id);
+");
+
+$pdo->exec("
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

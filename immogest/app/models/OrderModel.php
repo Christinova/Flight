@@ -186,34 +186,71 @@ class OrderModel
         return self::STATUS_TRANSITIONS[$status] ?? [];
     }
 
-    public static function changeStatus(int $orderId, string $newStatus): bool
+    public static function getStatusHistory(int $orderId): array
     {
-        if (!in_array($newStatus, ['draft', 'validated', 'delivered', 'cancelled'], true)) {
-            return false;
-        }
-
-        $pdo = Database::pdo();
-        $stmt = $pdo->prepare('SELECT status FROM orders WHERE id = :id');
-        $stmt->execute(['id' => $orderId]);
-        $currentStatus = $stmt->fetchColumn();
-
-        if (
-            $currentStatus === false
-            || !in_array($newStatus, self::availableStatusTransitions($currentStatus), true)
-        ) {
-            return false;
-        }
-
-        $update = $pdo->prepare(
-            'UPDATE orders SET status = :status WHERE id = :id AND status = :current_status'
+        $stmt = Database::pdo()->prepare(
+            'SELECT h.old_status, h.new_status, h.created_at, u.nom AS acteur
+             FROM order_status_history h
+             JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = :order_id
+             ORDER BY h.created_at ASC, h.id ASC'
         );
-        $update->execute([
-            'status' => $newStatus,
-            'id' => $orderId,
-            'current_status' => $currentStatus,
-        ]);
+        $stmt->execute(['order_id' => $orderId]);
 
-        return $update->rowCount() === 1;
+        return $stmt->fetchAll();
+    }
+
+    public static function changeStatus(int $orderId, string $newStatus, int $userId): bool
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+
+        try {
+            $stmt = $pdo->prepare('SELECT status FROM orders WHERE id = :id');
+            $stmt->execute(['id' => $orderId]);
+            $currentStatus = $stmt->fetchColumn();
+
+            if (
+                $currentStatus === false
+                || !in_array($newStatus, self::availableStatusTransitions($currentStatus), true)
+            ) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            $update = $pdo->prepare(
+                'UPDATE orders SET status = :status WHERE id = :id AND status = :current_status'
+            );
+            $update->execute([
+                'status' => $newStatus,
+                'id' => $orderId,
+                'current_status' => $currentStatus,
+            ]);
+
+            if ($update->rowCount() !== 1) {
+                $pdo->rollBack();
+                return false;
+            }
+
+            $history = $pdo->prepare(
+                'INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+                 VALUES (:order_id, :old_status, :new_status, :user_id)'
+            );
+            $history->execute([
+                'order_id' => $orderId,
+                'old_status' => $currentStatus,
+                'new_status' => $newStatus,
+                'user_id' => $userId,
+            ]);
+
+            $pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     private static function insertLines(
