@@ -15,10 +15,14 @@ class AuthController
     public function register(): void
     {
         $data = Flight::request()->data;
-        $nom          = trim((string) ($data->nom ?? ''));
-        $email        = strtolower(trim((string) ($data->email ?? '')));
-        $motDePasse   = (string) ($data->mot_de_passe ?? '');
-        $confirmation = (string) ($data->confirmation ?? '');
+        $nomBrut = $data->nom ?? '';
+        $emailBrut = $data->email ?? '';
+        $motDePasse = $data->mot_de_passe ?? '';
+        $confirmation = $data->confirmation ?? '';
+        $nom = is_string($nomBrut) ? trim($nomBrut) : '';
+        $email = is_string($emailBrut) ? strtolower(trim($emailBrut)) : '';
+        $motDePasse = is_string($motDePasse) ? $motDePasse : '';
+        $confirmation = is_string($confirmation) ? $confirmation : '';
 
         $erreurs = [];
 
@@ -28,8 +32,8 @@ class AuthController
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
             $erreurs['email'] = 'Saisissez une adresse e-mail valide, par exemple nom@exemple.com.';
         }
-        if (mb_strlen($motDePasse) < 8) {
-            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        if (mb_strlen($motDePasse) < 8 || strlen($motDePasse) > 72) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères et au maximum 72 octets.';
         } elseif ($motDePasse !== $confirmation) {
             $erreurs['confirmation'] = 'La confirmation ne correspond pas au mot de passe.';
         }
@@ -77,9 +81,28 @@ class AuthController
     public function login(): void
     {
         $data       = Flight::request()->data;
-        $email      = strtolower(trim((string) ($data->email ?? '')));
-        $motDePasse = (string) ($data->mot_de_passe ?? '');
+        $emailBrut  = $data->email ?? '';
+        $motDePasse = $data->mot_de_passe ?? '';
+        $email      = is_string($emailBrut) ? strtolower(trim($emailBrut)) : '';
+        $motDePasse = is_string($motDePasse) ? $motDePasse : '';
         $ip         = (string) Flight::request()->ip;
+
+        $erreurs = [];
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150) {
+            $erreurs['email'] = 'Saisissez une adresse e-mail valide (150 caractères maximum).';
+        }
+        if ($motDePasse === '' || strlen($motDePasse) > 72) {
+            $erreurs['mot_de_passe'] = 'Saisissez un mot de passe (72 octets maximum).';
+        }
+        if ($erreurs) {
+            render('login', [
+                'titre' => 'Connexion',
+                'erreur' => null,
+                'erreurs' => $erreurs,
+                'anciens' => ['email' => $email],
+            ], 422);
+            return;
+        }
 
         $tentatives = new TentativeModel();
 
@@ -88,6 +111,7 @@ class AuthController
             render('login', [
                 'titre'   => 'Connexion',
                 'erreur'  => 'Trop de tentatives échouées. Réessayez dans 15 minutes.',
+                'erreurs' => ['mot_de_passe' => 'Trop de tentatives échouées. Réessayez dans 15 minutes.'],
                 'anciens' => ['email' => $email],
             ], 429);
             return;
@@ -106,6 +130,7 @@ class AuthController
             render('login', [
                 'titre'   => 'Connexion',
                 'erreur'  => 'E-mail ou mot de passe incorrect.',
+                'erreurs' => ['mot_de_passe' => 'E-mail ou mot de passe incorrect.'],
                 'anciens' => ['email' => $email],
             ], 401);
             return;

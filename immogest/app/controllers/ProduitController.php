@@ -31,11 +31,18 @@ class ProduitController
         $recherche = trim($recherche);
         $recherche = mb_substr($recherche, 0, 100);
 
-        $categorieId = (int) ($_GET['categorie'] ?? 0);
+        $categorieBrute = $_GET['categorie'] ?? '0';
+        $categorieId = is_string($categorieBrute) && ctype_digit($categorieBrute)
+            ? (int) $categorieBrute
+            : 0;
 
         $produitModel = new ProduitModel();
 
         $categories = $produitModel->categories();
+        $idsCategories = array_map('intval', array_column($categories, 'id'));
+        if ($categorieId !== 0 && !in_array($categorieId, $idsCategories, true)) {
+            $categorieId = 0;
+        }
 
         $produits = $produitModel->lister(
             $recherche,

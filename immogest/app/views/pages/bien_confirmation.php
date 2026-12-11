@@ -21,8 +21,7 @@
     <?php else: ?>
         <p>Le bien disparaîtra de votre liste. Vous pourrez le restaurer à tout moment depuis la corbeille.</p>
     <?php endif; ?>
-    <form method="post" action="<?= e($action) ?>"
-          onsubmit="this.querySelector('button').disabled = true;">
+    <form method="post" action="<?= e($action) ?>" data-prevent-double-submit>
         <button type="submit" class="bouton danger">
             <?= $definitif ? 'Supprimer définitivement' : 'Mettre à la corbeille' ?>
         </button>
