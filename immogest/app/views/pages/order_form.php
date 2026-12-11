@@ -11,8 +11,10 @@
     </div>
 <?php endif; ?>
 
-<form class="formulaire" action="<?= e($action) ?>" method="post">
+<form class="formulaire" action="<?= e($action) ?>" method="post"
+      data-prevent-double-submit <?= $requestKey !== null ? 'data-network-resilient' : '' ?>>
     <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
+    <?php if ($requestKey !== null): ?><input type="hidden" name="_request_key" value="<?= e($requestKey) ?>"><?php endif; ?>
     <?php $returnUrl = $action === '/commandes/nouveau' ? '/commandes' : substr($action, 0, -strlen('/modifier')); ?>
 
     <h2>Lignes de commande</h2>

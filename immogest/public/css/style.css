@@ -141,6 +141,9 @@ button.bouton:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .flash { margin-bottom: 1rem; padding: 0.85rem 1rem; border: 1px solid; border-left-width: 5px; border-radius: 5px; }
 .flash-succes { color: #145a43; background: #e8f5ee; border-color: #38956b; }
 .flash-erreur { color: #7e2925; background: #fff0ed; border-color: #c65343; }
+.network-status, .network-retry { margin: 0 0 1rem; padding: 0.9rem 1rem; border: 1px solid #c65343; border-left-width: 5px; border-radius: 5px; color: #7e2925; background: #fff0ed; }
+.network-retry p { margin: 0 0 0.7rem; }
+.network-status[hidden], .network-retry[hidden] { display: none !important; }
 
 /* Liste des biens */
 .ariane { margin-bottom: 0.8rem; color: var(--discret); font-size: 0.9rem; }

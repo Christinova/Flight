@@ -196,6 +196,15 @@ CREATE TABLE IF NOT EXISTS password_reset_requests (
 
 CREATE INDEX IF NOT EXISTS idx_password_reset_requests_ip_date
 ON password_reset_requests(ip, requested_at);
+
+CREATE TABLE IF NOT EXISTS idempotency_receipts (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    action      TEXT NOT NULL CHECK (action IN ('bien:create', 'order:create')),
+    request_key TEXT NOT NULL,
+    resource_id INTEGER NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, action, request_key)
+);
 ");
 
 $types = ['Appartement', 'Maison', 'Terrain', 'Local commercial'];

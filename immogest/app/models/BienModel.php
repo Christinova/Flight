@@ -100,11 +100,24 @@ class BienModel
         return (bool) $stmt->fetchColumn();
     }
 
-    public function creer(array $d, int $userId): int
+    public function creer(array $d, int $userId, ?string $requestKey = null): int
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
         try {
+            if ($requestKey !== null) {
+                $existingId = IdempotencyModel::ressourceDejaCreee(
+                    $pdo,
+                    $userId,
+                    'bien:create',
+                    $requestKey
+                );
+                if ($existingId !== null) {
+                    $pdo->commit();
+                    return $existingId;
+                }
+            }
+
             $stmt = $pdo->prepare(
                 'INSERT INTO biens (user_id, type_id, titre, adresse, ville, surface, prix, statut)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
@@ -115,6 +128,9 @@ class BienModel
             ]);
             $id = (int) $pdo->lastInsertId();
             $this->noterStatut($id, null, $d['statut'], $userId);
+            if ($requestKey !== null) {
+                IdempotencyModel::memoriser($pdo, $userId, 'bien:create', $requestKey, $id);
+            }
             $pdo->commit();
             return $id;
         } catch (Throwable $e) {

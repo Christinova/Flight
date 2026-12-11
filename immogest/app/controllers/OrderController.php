@@ -63,7 +63,8 @@ class OrderController
             '/commandes/nouveau',
             OrderModel::getAvailableBiens($userId, $isAdmin),
             [],
-            []
+            [],
+            bin2hex(random_bytes(32))
         );
     }
 
@@ -74,24 +75,35 @@ class OrderController
         }
 
         [$lines, $errors] = $this->parseLines(false);
+        $requestKey = $_POST['_request_key'] ?? '';
+        if (!is_string($requestKey) || !IdempotencyModel::cleValide($requestKey)) {
+            $requestKey = bin2hex(random_bytes(32));
+            $errors[] = 'Le formulaire a expiré. Vérifiez les lignes puis réessayez.';
+        }
         $userId = (int) $_SESSION['user']['id'];
         $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
         $available = OrderModel::getAvailableBiens($userId, $isAdmin);
         $errors = array_merge($errors, $this->validateSelectedBiens($lines, $available));
 
         if ($errors !== []) {
-            $this->renderForm('Nouvelle commande', '/commandes/nouveau', $available, $lines, $errors);
+            $this->renderForm(
+                'Nouvelle commande',
+                '/commandes/nouveau',
+                $available,
+                $lines,
+                $errors,
+                $requestKey
+            );
             return;
         }
 
         try {
-            OrderModel::create($userId, $isAdmin, $lines);
+            OrderModel::create($userId, $isAdmin, $lines, $requestKey);
         } catch (InvalidArgumentException) {
             flash('erreur', 'Une des lignes de commande n’est plus valide.');
             Flight::redirect('/commandes/nouveau', 303);
             return;
         }
-        unset($_SESSION['_csrf_token']);
         flash('succes', 'Commande créée avec ' . count($lines) . ' ligne(s).');
         Flight::redirect('/commandes', 303);
     }
@@ -274,7 +286,8 @@ class OrderController
         string $action,
         array $biens,
         array $lines,
-        array $errors
+        array $errors,
+        ?string $requestKey = null
     ): void {
         render('order_form', [
             'titre' => $title,
@@ -283,6 +296,7 @@ class OrderController
             'csrfToken' => $this->csrfToken(),
             'errors' => $errors,
             'lines' => $lines,
+            'requestKey' => $requestKey,
         ]);
     }
 
