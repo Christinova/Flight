@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | En cours | 11/12/26 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | En cours | 11/12/26 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -69,22 +69,32 @@ Proposition à valider par le binôme : non, pas de purge automatique, car elle 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Alerte de commandes en retard | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/26 | ETU003992 (requêtes SQL assistées IA, à valider par ETU004080) |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 3 annonces disponibles au plus, calculé par catégorie. Une catégorie sans annonce disponible est également signalée.
+- Critère d'une commande en retard : commande au statut `validated` dont `created_at` remonte à au moins 7 jours. Les commandes `draft`, `delivered` et `cancelled` ne sont pas concernées.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT c.id, c.nom, COUNT(p.id) AS annonces_disponibles
+FROM categorie AS c
+LEFT JOIN produit AS p
+    ON p.categorie_id = c.id
+   AND p.deleted_at IS NULL
+   AND p.statut = 'disponible'
+GROUP BY c.id, c.nom
+HAVING COUNT(p.id) <= 3
+ORDER BY annonces_disponibles ASC, c.nom ASC;
 ```
+
+La liste liée à cette alerte filtre les annonces disponibles des catégories renvoyées par cette requête (`/produits?stock_bas=1`). L'alerte de retard utilise le même délai dans le filtre `/commandes?retard=1`.
 
 ---
 
@@ -166,6 +176,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 1 | Assistant IA | Vérifier la corbeille/restauration existante et réserver l'effacement définitif à l'administrateur | Scénario CLI sur copie temporaire : liste corbeille, restauration, suppression définitive et journaux; référence d'une commande contrôlée; middleware non-admin testé; `php -l` et `git diff --check`; parcours navigateur à valider | Le binôme doit vérifier le parcours dans le navigateur et valider la règle des données liées et l'absence de purge automatique |
+| 2 | Assistant IA | Ajouter au tableau de bord les alertes de catégories de location à faible disponibilité et de commandes validées en retard | Scénario CLI sur copie temporaire : annonces sous et au-dessus du seuil, filtre des annonces, commande validée ancienne incluse et commandes brouillon/livrée exclues; `php -l` et `git diff --check`; rendu navigateur à valider | Le binôme doit valider le seuil de 3 annonces par catégorie et le délai de 7 jours; les alertes utilisent la date de création faute de date d'échéance dans le schéma actuel |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

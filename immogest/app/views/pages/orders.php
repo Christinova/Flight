@@ -1,8 +1,15 @@
 <h1>Commandes</h1>
 <p><a class="bouton" href="/commandes/nouveau">Nouvelle commande</a></p>
 
+<?php if ($filtreRetard): ?>
+    <p class="dashboard-alerte-info" role="status">
+        Filtre actif : commandes validées depuis au moins <?= DashboardModel::DELAI_COMMANDE_RETARD_JOURS ?> jours et non livrées.
+        <a href="/commandes">Retirer ce filtre</a>
+    </p>
+<?php endif; ?>
+
 <?php if ($orders === []): ?>
-    <p>Aucune commande pour le moment.</p>
+    <p><?= $filtreRetard ? 'Aucune commande en retard.' : 'Aucune commande pour le moment.' ?></p>
 <?php else: ?>
     <div class="table-defilante">
         <table class="tableau">

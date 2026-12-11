@@ -244,6 +244,29 @@ button.bouton:disabled { opacity: 0.6; cursor: wait; transform: none; }
         margin-bottom: 1rem;
 }
 .dashboard-section-entete p { margin: 0; color: var(--discret); }
+.dashboard-alerte-liste { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+.dashboard-alerte {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 1rem 1.15rem;
+        color: #633d11;
+        background: #fff8e8;
+        border: 1px solid #ecd49a;
+        border-left: 5px solid #b7791f;
+        border-radius: 7px;
+}
+.dashboard-alerte-icone { font-size: 1.3rem; }
+.dashboard-alerte .bouton { margin-left: auto; }
+.dashboard-alerte-ok, .dashboard-alerte-info {
+        padding: 0.9rem 1rem;
+        color: var(--vert-sombre);
+        background: var(--menthe);
+        border: 1px solid #b7d9ca;
+        border-radius: 7px;
+}
+.dashboard-alerte-info a { margin-left: 0.4rem; font-weight: 700; }
 .dashboard-cartes {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
