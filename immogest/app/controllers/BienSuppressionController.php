@@ -74,6 +74,12 @@ class BienSuppressionController
 
     public function supprimerDefinitif(string $id): void
     {
+        $bien = $this->charger((int) $id, true);
+        if ((new BienModel())->estCommande((int) $bien['id'])) {
+            flash('erreur', 'Ce bien figure dans une commande : il reste dans la corbeille et ne peut pas être supprimé définitivement.');
+            Flight::redirect('/corbeille');
+            return;
+        }
         $titre = (new BienModel())->supprimerDefinitivement((int) $id, $this->userId());
         if ($titre === null) {
             abort(404, '404', ['titre' => 'Page introuvable']);

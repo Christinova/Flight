@@ -30,6 +30,14 @@ if (isset($_SESSION['user'])) {
     }
 }
 
+// Protège toutes les actions POST contre les soumissions intersites.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !csrfValide()) {
+    flash('erreur', 'Formulaire expiré ou invalide. Rechargez la page et recommencez.');
+    render('403', ['titre' => 'Accès refusé'], 403);
+    Flight::response()->send();
+    exit;
+}
+
 // Chargement automatique des classes (un fichier = une classe)
 Flight::path(__DIR__ . '/../app/models');
 Flight::path(__DIR__ . '/../app/controllers');
@@ -70,7 +78,7 @@ Flight::route('GET /verification', [new EmailVerificationController(), 'show'])
     ->addMiddleware([new AuthMiddleware()]);
 Flight::route('POST /verification/renvoyer', [new EmailVerificationController(), 'resend'])
     ->addMiddleware([new AuthMiddleware()]);
-Flight::route('GET /deconnexion',  [new AuthController(), 'logout']);
+Flight::route('POST /deconnexion', [new AuthController(), 'logout']);
 
 // ---------- Pages réservées aux personnes connectées ----------
 
@@ -121,6 +129,23 @@ Flight::route('POST /profil', [new ProfileController(), 'updateDetails'])
     ->addMiddleware([new AuthMiddleware()]);
 Flight::route('POST /profil/mot-de-passe', [new ProfileController(), 'changePassword'])
     ->addMiddleware([new AuthMiddleware()]);
+
+// ---------- Commandes ----------
+
+Flight::route('GET /commandes', [new OrderController(), 'index'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /commandes/nouveau', [new OrderController(), 'form'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /commandes/nouveau', [new OrderController(), 'store'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /commandes/@id:[0-9]+', [new OrderController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /commandes/@id:[0-9]+/modifier', [new OrderController(), 'edit'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /commandes/@id:[0-9]+/modifier', [new OrderController(), 'update'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /commandes/@id:[0-9]+/statut', [new OrderController(), 'changeStatus'])
+    ->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
 
 // ---------- Pages réservées aux admins (connecté ET admin) ----------
 

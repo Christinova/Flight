@@ -22,6 +22,7 @@
         <p>Le bien disparaîtra de votre liste. Vous pourrez le restaurer à tout moment depuis la corbeille.</p>
     <?php endif; ?>
     <form method="post" action="<?= e($action) ?>" data-prevent-double-submit data-loading-label="Traitement en cours…">
+        <?= csrfField() ?>
         <?php if (!$definitif): ?><input type="hidden" name="retour" value="<?= e($retourListe ?? '/biens') ?>"><?php endif; ?>
         <button type="submit" class="bouton danger">
             <?= $definitif ? 'Supprimer définitivement' : 'Mettre à la corbeille' ?>

@@ -5,6 +5,7 @@ $erreurs = $erreurs ?? [];
 $classe = fn(string $cle): string => isset($erreurs[$cle]) ? 'champ champ-erreur' : 'champ';
 ?>
 <form method="post" action="/connexion" class="formulaire" data-prevent-double-submit>
+    <?= csrfField() ?>
 
     <div class="<?= $classe('email') ?>">
         <label for="email">Adresse e-mail</label>

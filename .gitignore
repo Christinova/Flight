@@ -1,1 +1,3 @@
 /immogest/storage/mail-outbox.log
+vendor/
+*.sqlite

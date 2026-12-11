@@ -15,6 +15,7 @@ $v = fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
 <?php endif; ?>
 
 <form method="post" action="<?= e($action) ?>" class="formulaire formulaire-large" data-prevent-double-submit>
+    <?= csrfField() ?>
     <input type="hidden" name="retour" value="<?= e($retour) ?>">
     <div class="<?= $classe('titre') ?>">
         <label for="titre">Titre</label>

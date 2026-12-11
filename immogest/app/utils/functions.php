@@ -88,3 +88,22 @@ function render(string $vue, array $data = [], int $status = 200): void
     require __DIR__ . "/../views/pages/$vue.php";
     require __DIR__ . '/../views/include/footer.php';
 }
+
+// Jeton CSRF stocké en session et inclus dans chaque formulaire POST.
+function csrfToken(): string
+{
+    return $_SESSION['_csrf_token'] ??= bin2hex(random_bytes(32));
+}
+
+function csrfField(): string
+{
+    return '<input type="hidden" name="_csrf_token" value="' . e(csrfToken()) . '">';
+}
+
+function csrfValide(): bool
+{
+    $envoye = $_POST['_csrf_token'] ?? null;
+    return is_string($envoye)
+        && isset($_SESSION['_csrf_token'])
+        && hash_equals($_SESSION['_csrf_token'], $envoye);
+}

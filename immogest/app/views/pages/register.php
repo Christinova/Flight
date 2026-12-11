@@ -8,6 +8,7 @@
 <?php endif; ?>
 
 <form method="post" action="/inscription" class="formulaire" data-prevent-double-submit>
+    <?= csrfField() ?>
 
     <div class="<?= $classe('nom') ?>">
         <label for="nom">Nom complet</label>

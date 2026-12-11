@@ -271,6 +271,14 @@ class BienModel
         });
     }
 
+    // Un bien présent dans une commande doit rester disponible pour son historique.
+    public function estCommande(int $id): bool
+    {
+        $stmt = Database::pdo()->prepare('SELECT 1 FROM order_lines WHERE bien_id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function supprimerDefinitivement(int $id, int $userId): ?string
     {
         return $this->transaction(function (PDO $pdo) use ($id, $userId) {

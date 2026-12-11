@@ -40,6 +40,7 @@ $dateFr = function (?string $d): string {
                     <td><?= e($dateFr($b['deleted_at'])) ?></td>
                     <td class="actions-ligne">
                         <form method="post" action="/biens/<?= (int) $b['id'] ?>/restaurer" data-prevent-double-submit>
+                            <?= csrfField() ?>
                             <button type="submit" class="bouton petit">Restaurer</button>
                         </form>
                         <a href="/biens/<?= (int) $b['id'] ?>/supprimer-definitivement">Supprimer définitivement</a>

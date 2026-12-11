@@ -17,6 +17,7 @@
         <div class="flash flash-erreur" role="alert">Corrigez les erreurs indiquées dans ce formulaire.</div>
     <?php endif; ?>
     <form method="post" action="/profil" class="formulaire formulaire-profil" data-prevent-double-submit>
+    <?= csrfField() ?>
         <div class="<?= isset($erreursProfil['nom']) ? 'champ champ-erreur' : 'champ' ?>">
             <label for="nom">Nom complet</label>
             <input type="text" id="nom" name="nom" minlength="2" maxlength="100" required autocomplete="name"
@@ -45,6 +46,7 @@
         <div class="flash flash-erreur" role="alert">Corrigez les erreurs indiquées dans ce formulaire.</div>
     <?php endif; ?>
     <form method="post" action="/profil/mot-de-passe" class="formulaire formulaire-profil" data-prevent-double-submit>
+    <?= csrfField() ?>
         <div class="<?= isset($erreursMotDePasse['ancien_mot_de_passe']) ? 'champ champ-erreur' : 'champ' ?>">
             <label for="ancien_mot_de_passe">Mot de passe actuel</label>
             <input type="password" id="ancien_mot_de_passe" name="ancien_mot_de_passe" maxlength="72" required

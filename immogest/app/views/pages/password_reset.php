@@ -13,6 +13,7 @@
     <?php endif; ?>
 
     <form method="post" action="/mot-de-passe/reinitialiser" class="formulaire" data-prevent-double-submit>
+    <?= csrfField() ?>
         <input type="hidden" name="token" value="<?= e($jeton) ?>">
         <div class="<?= isset($erreurs['mot_de_passe']) ? 'champ champ-erreur' : 'champ' ?>">
             <label for="mot_de_passe">Nouveau mot de passe (8 caractères minimum)</label>

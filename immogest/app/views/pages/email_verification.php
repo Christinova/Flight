@@ -16,8 +16,8 @@
     <?php if ($emailEnAttente !== null): ?>
         <p>Envoi simulé : le lien est ajouté à <code>immogest/storage/mail-outbox.log</code>.</p>
         <form method="post" action="/verification/renvoyer" data-prevent-double-submit>
+    <?= csrfField() ?>
             <button type="submit" class="bouton secondaire">Renvoyer le lien</button>
         </form>
     <?php endif; ?>
-    <p><a href="/deconnexion">Se déconnecter</a></p>
 </section>

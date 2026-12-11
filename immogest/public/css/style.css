@@ -178,6 +178,17 @@ button.bouton:disabled { opacity: 0.6; cursor: wait; transform: none; }
 .actions-ligne { white-space: nowrap; }
 .actions-ligne form { display: inline; margin-right: 0.8rem; }
 
+/* Commandes */
+.grille-formulaire { display: grid; grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr); gap: 1rem; }
+.actions-formulaire { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.actions-commande { min-width: 15rem; white-space: nowrap; }
+.actions-commande form { display: inline-block; margin: 0.25rem; }
+.alert { margin: 1rem 0; padding: 0.85rem 1rem; border: 1px solid #c65343; border-radius: 5px; color: #7e2925; background: #fff0ed; }
+@media (max-width: 600px) {
+        .grille-formulaire { grid-template-columns: 1fr; gap: 0; }
+        .actions-commande { white-space: normal; }
+}
+
 @media (max-width: 720px) {
         .menu { align-items: flex-start; flex-direction: column; gap: 0.55rem; padding: 0.9rem 1rem; }
         .menu ul { justify-content: flex-start; gap: 0.15rem; }

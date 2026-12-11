@@ -24,47 +24,54 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Organisation du binôme | À faire | Terminé |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 2 | Environnement installé | À faire | Terminé |
+| 3 | Premier « Hello » avec Flight | À faire | Terminé |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | Terminé |
+| 5 | Modèle de données et base SQLite | À faire | Terminé|
+| 6 | Première entité de bout en bout (clients) | À faire | Terminé |
+| 7 | Authentification et rôles | À faire | Terminé |
+| 8 | Maquettes et retours visuels | À faire | En cours |
+| 9 | Jalon de fin de séance | À faire | En cours |
 
 ---
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
+Context: Mobilier
+On offre des maisons à loué pour les clients:
+On affiche quels sont ceux qui sont encore dispo,
+Et les personnes qui sont intéréssé choisi de loué,
+Les personnes s'inscrivent et fait des contrats
 
 **Difficultés rencontrées :** …
+On a rencontré des difficulté surtout au niveau du concept admin , utilisateur
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version :PHP 8.3.6 )
+- [x] Composer installé (version : Composer version 2.7.1)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
-
+Avant un de nous avait utilisé un php plus ancien que l'autre donc hors que l'un d'entre nous avait construite la structure du flight qu'on allait utiliser. Ce qui amenait à quelques difficulté, et c'est longtemps qu'on avait vérifier nos techno respective.
+dans la database on avait encore gardé une ancienne base de donné dans sqlite et ce qui faussait nos variable et tout. Et on a revérifier quel est le vrai nom de la base et de la migration c'est là qu'on avait compris notre érreur on avait utilisé une autre base.
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 

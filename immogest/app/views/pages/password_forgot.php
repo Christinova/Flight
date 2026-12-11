@@ -12,6 +12,7 @@
 <?php endif; ?>
 
 <form method="post" action="/mot-de-passe-oublie" class="formulaire" data-prevent-double-submit>
+    <?= csrfField() ?>
     <div class="<?= isset($erreurs['email']) ? 'champ champ-erreur' : 'champ' ?>">
         <label for="email">Adresse e-mail</label>
         <input type="email" id="email" name="email" maxlength="150" required autocomplete="email"
