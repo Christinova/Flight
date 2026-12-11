@@ -27,19 +27,19 @@ class UserModel
     public function create(string $nom, string $email, string $motDePasseHache): int
     {
         $stmt = Database::pdo()->prepare(
-            'INSERT INTO users (nom, email, mot_de_passe) VALUES (?, ?, ?)'
+            'INSERT INTO users (nom, email, mot_de_passe, email_verified_at) VALUES (?, ?, ?, NULL)'
         );
         $stmt->execute([$nom, $email, $motDePasseHache]);
         return (int) Database::pdo()->lastInsertId();
     }
 
     // Liste blanche explicite : le profil ne peut modifier ni le rôle ni l'état du compte.
-    public function updateProfile(int $id, string $nom, string $email): bool
+    public function updateName(int $id, string $nom): bool
     {
         $stmt = Database::pdo()->prepare(
-            'UPDATE users SET nom = ?, email = ? WHERE id = ? AND actif = 1'
+            'UPDATE users SET nom = ? WHERE id = ? AND actif = 1'
         );
-        $stmt->execute([$nom, $email, $id]);
+        $stmt->execute([$nom, $id]);
         return $stmt->rowCount() === 1;
     }
 

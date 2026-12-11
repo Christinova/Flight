@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     mot_de_passe TEXT NOT NULL,
     role         TEXT NOT NULL DEFAULT 'agent' CHECK (role IN ('agent', 'admin')),
     actif        INTEGER NOT NULL DEFAULT 1,
+    email_verified_at TEXT NULL,
     created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -68,6 +69,36 @@ CREATE TABLE IF NOT EXISTS produit (
     updated_at   TEXT NULL
 );
 
+");
+
+// Migration additive pour les bases créées avant la vérification des adresses.
+$colonnesUsers = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('email_verified_at', $colonnesUsers, true)) {
+    $pdo->exec('ALTER TABLE users ADD COLUMN email_verified_at TEXT NULL');
+    // Les comptes déjà existants sont considérés comme vérifiés pour préserver leur accès.
+    $pdo->exec('UPDATE users SET email_verified_at = CURRENT_TIMESTAMP');
+}
+
+$pdo->exec("
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_email TEXT NOT NULL,
+    token_hash   TEXT NOT NULL UNIQUE,
+    expires_at   TEXT NOT NULL,
+    used_at      TEXT NULL,
+    created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_email_verification_user_created
+ON email_verification_tokens(user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS email_verification_requests (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_email_verification_requests_user_date
+ON email_verification_requests(user_id, requested_at);
 ");
 
 $pdo->exec("

@@ -15,13 +15,17 @@
                 <li><a href="/connexion">Connexion</a></li>
                 <li><a href="/inscription">Inscription</a></li>
             <?php else: ?>
-                <li><a href="/tableau-de-bord">Tableau de bord</a></li>
-                <li><a href="/produits">Location</a></li>
-                <li><a href="/profil">Profil</a></li>
-                <li><a href="/biens">Gestion bien</a></li>
-                <li><a href="/corbeille">Corbeille</a></li>
-                <?php if (currentRole() === 'admin'): ?>
-                    <li><a href="/utilisateurs">Utilisateurs</a></li>
+                <?php if (empty($_SESSION['user']['email_verified_at'])): ?>
+                    <li><a href="/verification">Vérifier mon e-mail</a></li>
+                <?php else: ?>
+                    <li><a href="/tableau-de-bord">Tableau de bord</a></li>
+                    <li><a href="/produits">Location</a></li>
+                    <li><a href="/profil">Profil</a></li>
+                    <li><a href="/biens">Gestion bien</a></li>
+                    <li><a href="/corbeille">Corbeille</a></li>
+                    <?php if (currentRole() === 'admin'): ?>
+                        <li><a href="/utilisateurs">Utilisateurs</a></li>
+                    <?php endif; ?>
                 <?php endif; ?>
                 <li><a href="/deconnexion">Déconnexion</a></li>
             <?php endif; ?>

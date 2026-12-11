@@ -6,7 +6,7 @@ class AuthController
     public function showRegister(): void
     {
         if (currentRole() !== null) {
-            Flight::redirect('/');
+            Flight::redirect(empty($_SESSION['user']['email_verified_at']) ? '/verification' : '/');
             return;
         }
         render('register', ['titre' => 'Inscription', 'erreurs' => [], 'anciens' => []]);
@@ -53,7 +53,7 @@ class AuthController
         }
 
         try {
-            $users->create($nom, $email, password_hash($motDePasse, PASSWORD_DEFAULT));
+            $userId = $users->create($nom, $email, password_hash($motDePasse, PASSWORD_DEFAULT));
         } catch (PDOException $ex) {
             render('register', [
                 'titre'   => 'Inscription',
@@ -63,8 +63,25 @@ class AuthController
             return;
         }
 
-        flash('succes', 'Votre compte a été créé. Vous pouvez maintenant vous connecter.');
-        Flight::redirect('/connexion');
+        $jeton = (new EmailVerificationModel())->creerJeton($userId, $email);
+        try {
+            EmailOutbox::envoyerLienVerification($email, $jeton);
+        } catch (Throwable $e) {
+            error_log('Échec de création du message de vérification.');
+            flash('erreur', 'Le lien de vérification n’a pas pu être préparé. Réessayez avec le bouton de renvoi.');
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['user'] = [
+            'id' => $userId,
+            'nom' => $nom,
+            'email' => $email,
+            'role' => 'agent',
+            'email_verified_at' => null,
+        ];
+        $_SESSION['derniere_activite'] = time();
+        flash('succes', 'Votre compte est créé. Confirmez votre adresse e-mail pour accéder aux annonces et aux autres fonctions.');
+        Flight::redirect('/verification');
     }
 
     // ---------- Mot de passe oublié ----------
@@ -186,7 +203,7 @@ class AuthController
     public function showLogin(): void
     {
         if (currentRole() !== null) {
-            Flight::redirect('/');
+            Flight::redirect(empty($_SESSION['user']['email_verified_at']) ? '/verification' : '/');
             return;
         }
         render('login', ['titre' => 'Connexion', 'erreur' => null, 'anciens' => []]);
@@ -258,9 +275,15 @@ class AuthController
             'nom'   => $user['nom'],
             'email' => $user['email'],
             'role'  => $user['role'],
+            'email_verified_at' => $user['email_verified_at'] ?? null,
         ];
         $_SESSION['derniere_activite'] = time();
 
+        if (empty($user['email_verified_at'])) {
+            flash('succes', 'Connexion réussie. Confirmez votre adresse e-mail pour accéder aux fonctions du compte.');
+            Flight::redirect('/verification');
+            return;
+        }
         flash('succes', 'Bienvenue ' . $user['nom'] . ', vous êtes connecté.');
         Flight::redirect('/');
     }

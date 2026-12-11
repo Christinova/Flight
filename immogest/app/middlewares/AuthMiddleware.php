@@ -26,5 +26,14 @@ class AuthMiddleware
         }
 
         $_SESSION['user']['role'] = $user['role'];
+        $_SESSION['user']['email'] = $user['email'];
+        $_SESSION['user']['email_verified_at'] = $user['email_verified_at'] ?? null;
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        $verificationAutorisee = in_array($path, ['/verification', '/verification/renvoyer'], true);
+        if (empty($user['email_verified_at']) && !$verificationAutorisee) {
+            flash('erreur', 'Vérifiez votre adresse e-mail pour accéder à cette fonction.');
+            Flight::redirect('/verification');
+            exit;
+        }
     }
 }

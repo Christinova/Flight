@@ -26,8 +26,7 @@ class ProfileController
         $userId = (int) $_SESSION['user']['id'];
         $modele = new UserModel();
         if (!isset($erreursProfil['email'])) {
-            $existant = $modele->findByEmail($email);
-            if ($existant !== null && (int) $existant['id'] !== $userId) {
+            if (!(new EmailVerificationModel())->emailDisponible($email, $userId)) {
                 $erreursProfil['email'] = 'Cette adresse e-mail est déjà utilisée.';
             }
         }
@@ -38,12 +37,12 @@ class ProfileController
         }
 
         try {
-            if (!$modele->updateProfile($userId, $nom, $email)) {
+            if (!$modele->updateName($userId, $nom)) {
                 abort(404, '404', ['titre' => 'Compte introuvable']);
             }
         } catch (PDOException $e) {
             $this->afficher(
-                ['email' => 'Cette adresse e-mail est déjà utilisée.'],
+                ['email' => 'Cette adresse e-mail ne peut pas être utilisée.'],
                 [],
                 ['nom' => $nom, 'email' => $email],
                 422
@@ -52,8 +51,25 @@ class ProfileController
         }
 
         $_SESSION['user']['nom'] = $nom;
-        $_SESSION['user']['email'] = $email;
-        flash('succes', 'Votre nom et votre adresse e-mail ont été mis à jour.');
+        $emailActuel = (string) ($_SESSION['user']['email'] ?? '');
+        if ($email !== $emailActuel) {
+            $jeton = (new EmailVerificationModel())->creerJeton($userId, $email);
+            $lienEnvoye = false;
+            try {
+                EmailOutbox::envoyerLienVerification($email, $jeton);
+                $lienEnvoye = true;
+            } catch (Throwable $e) {
+                error_log('Échec de création du message de vérification.');
+            }
+            flash($lienEnvoye ? 'succes' : 'erreur', $lienEnvoye
+                ? 'Un lien de confirmation a été préparé pour la nouvelle adresse. Votre adresse actuelle reste utilisée jusque-là.'
+                : 'Le lien de confirmation n’a pas pu être préparé. Votre adresse actuelle reste utilisée; réessayez depuis la page de vérification.');
+            Flight::redirect('/verification');
+            return;
+        }
+
+        (new EmailVerificationModel())->annulerDemande($userId);
+        flash('succes', 'Votre nom a été mis à jour.');
         Flight::redirect('/profil');
     }
 
@@ -117,6 +133,7 @@ class ProfileController
             'erreursProfil' => $erreursProfil,
             'erreursMotDePasse' => $erreursMotDePasse,
             'valeursProfil' => $valeursProfil,
+            'emailEnAttente' => (new EmailVerificationModel())->emailEnAttente((int) $_SESSION['user']['id']),
         ], $status);
     }
 }

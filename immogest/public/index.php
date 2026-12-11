@@ -46,6 +46,11 @@ Flight::route('GET /', function () {
         return;
     }
 
+    if (empty($_SESSION['user']['email_verified_at'])) {
+        Flight::redirect('/verification');
+        return;
+    }
+
     (new ProduitController())->index();
 });
 Flight::route('GET /produits', [new ProduitController(), 'index'])
@@ -60,6 +65,11 @@ Flight::route('GET /mot-de-passe-oublie', [new AuthController(), 'showForgotPass
 Flight::route('POST /mot-de-passe-oublie', [new AuthController(), 'requestPasswordReset']);
 Flight::route('GET /mot-de-passe/reinitialiser', [new AuthController(), 'showResetPassword']);
 Flight::route('POST /mot-de-passe/reinitialiser', [new AuthController(), 'resetPassword']);
+Flight::route('GET /email/verifier', [new EmailVerificationController(), 'verify']);
+Flight::route('GET /verification', [new EmailVerificationController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /verification/renvoyer', [new EmailVerificationController(), 'resend'])
+    ->addMiddleware([new AuthMiddleware()]);
 Flight::route('GET /deconnexion',  [new AuthController(), 'logout']);
 
 // ---------- Pages réservées aux personnes connectées ----------

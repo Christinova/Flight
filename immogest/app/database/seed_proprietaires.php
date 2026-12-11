@@ -23,8 +23,8 @@ $proprietaires = [
 ];
 
 $sql = 'INSERT OR IGNORE INTO users
-        (nom, email, mot_de_passe, role, actif)
-        VALUES (?, ?, ?, ?, ?)';
+        (nom, email, mot_de_passe, role, actif, email_verified_at)
+        VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)';
 
 $stmt = $pdo->prepare($sql);
 

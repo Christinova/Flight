@@ -260,11 +260,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
+Dans la compréhension du projet 
+Au lieu de gestion des locations de bien, 
+Il a fait gestion de bien.
+Les changements était trop flagrant car il n'avait pas suivi les fonctionnalité qu'on devait faire.
 …
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Une grande notion c'est que avant de lancer le projet c'est qu'on doit toujours migrer les données si il y avait un changement sinon rien ne marche.
 
 ---
 

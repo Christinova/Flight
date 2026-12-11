@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | En cours | 11/12/26 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | En cours | 11/12/26 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -75,16 +75,18 @@ Les demandes répétées invalident aussi le jeton précédent, afin qu'un seul 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Renvoi possible du lien | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Les annonces et toutes les fonctions du compte sont bloquées tant que l'adresse n'est pas vérifiée, pour éviter l'utilisation d'un compte avec une adresse qui ne lui appartient pas. L'écran de vérification, le renvoi du lien et la déconnexion restent accessibles. Les comptes présents avant l'ajout de cette fonction ainsi que les comptes de démonstration sont marqués vérifiés lors de la migration afin de préserver leur accès.
+
+Le jeton est aléatoire (256 bits), seul son SHA-256 est stocké en base, il expire après 24 heures et ne sert qu'une fois. Le renvoi est limité à cinq demandes par compte sur quinze minutes. L'envoi est simulé dans `immogest/storage/mail-outbox.log`. Lors d'un changement d'adresse depuis le profil, l'ancienne adresse reste enregistrée et utilisable jusqu'à la confirmation de la nouvelle.
 
 ---
 
@@ -158,6 +160,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 1 | Assistant IA | Créer la réinitialisation du mot de passe avec jeton expirant et à usage unique | `php -l` et vérification CLI du jeton expiré, de son usage unique, de la limite de demandes et de la boîte simulée; parcours navigateur à valider par le binôme | Le binôme doit relire et expliquer le stockage haché du jeton, la durée d'une heure et la limite de cinq demandes par IP en quinze minutes |
+| 2 | Assistant IA | Ajouter la vérification d'adresse à l'inscription et au changement d'e-mail, avec accès limité avant confirmation | `php -l`; scénario CLI dans une copie temporaire : compte non vérifié, jeton valide, expiration, usage unique, conservation de l'ancienne adresse et limite de renvoi; parcours navigateur à valider par le binôme | Le binôme doit relire la migration et le flux, puis vérifier le message dans `storage/mail-outbox.log` et expliquer le hachage du jeton et l'accès limité |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

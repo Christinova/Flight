@@ -7,6 +7,12 @@
 
 <section class="fiche profil-section" aria-labelledby="titre-coordonnees">
     <h2 id="titre-coordonnees">Coordonnées</h2>
+    <?php if (!empty($emailEnAttente)): ?>
+        <p class="flash flash-succes" role="status">
+            Vérifiez <?= e($emailEnAttente) ?> pour appliquer le changement d’adresse.
+            <a href="/verification">Consulter ou renvoyer le lien</a>.
+        </p>
+    <?php endif; ?>
     <?php if ($erreursProfil): ?>
         <div class="flash flash-erreur" role="alert">Corrigez les erreurs indiquées dans ce formulaire.</div>
     <?php endif; ?>
