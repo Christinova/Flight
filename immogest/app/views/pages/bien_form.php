@@ -14,8 +14,10 @@ $v = fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= e($action) ?>" class="formulaire formulaire-large" data-prevent-double-submit>
+<form method="post" action="<?= e($action) ?>" class="formulaire formulaire-large"
+      data-prevent-double-submit <?= $requestKey !== null ? 'data-network-resilient' : '' ?>>
     <?= csrfField() ?>
+    <?php if ($requestKey !== null): ?><input type="hidden" name="_request_key" value="<?= e($requestKey) ?>"><?php endif; ?>
     <input type="hidden" name="retour" value="<?= e($retour) ?>">
     <div class="<?= $classe('titre') ?>">
         <label for="titre">Titre</label>

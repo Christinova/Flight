@@ -183,7 +183,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/26 | Non chronométrée | Finalisation des étapes 1 à 6; vérifications des parcours de réinitialisation, de vérification d'e-mail et du journal dans Firefox sur une base temporaire; fusion dans `main` et création du tag `Niveau3-etape6`. | Relecture du code et explication des choix par les deux membres; tester dans le navigateur le parcours complet des commandes et confirmer la répartition réelle des contributions. | Aucun blocage actif; les conflits de fusion ont été résolus. |
 
 ---
 
@@ -191,17 +191,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU003992) | Prototype et intégration des étapes 1 à 3 (réinitialisation, vérification e-mail et journal), puis participation à l'intégration de l'historique des statuts et à la préparation du jalon; code assisté par IA, à relire et expliquer par le binôme. |
+| Membre 2 (ETU004080) | Relecture et validation fonctionnelle du code et des démonstrations à réaliser avec le binôme; les contributions déjà effectuées sont à préciser par le membre pour que la répartition reflète le travail réel. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Les liens de réinitialisation et de vérification sont temporaires et à usage unique; les e-mails sont simulés dans une boîte locale. Les accès non vérifiés et les actions réservées à l'administrateur sont contrôlés. Les connexions échouées sont visibles dans le journal sans y enregistrer les mots de passe, jetons ou adresses IP. Les transitions de statut sont vérifiées côté serveur et leur historique est enregistré. Le schéma, les données de référence, le README et le jalon Git sont présents; les trois fonctions principales ont été parcourues dans Firefox sur une base temporaire.
 
-**Difficultés principales :** …
+**Difficultés principales :** L'intégration entre `dev` et `main` a produit plusieurs conflits qu'il a fallu résoudre en conservant les changements des deux branches. L'envoi d'e-mail réel n'est pas configuré : la démonstration dépend de la boîte locale. Le parcours de l'historique des statuts de commande reste à valider dans le navigateur par le binôme.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Nous avons compris qu'un lien de réinitialisation ou de vérification est un secret temporaire : la base ne garde que son empreinte, il expire et ne peut servir qu'une fois. Nous avons aussi compris qu'une vérification d'accès dans l'interface ne suffit pas : le serveur doit contrôler le rôle et les transitions à chaque action. Enfin, un journal utile doit permettre de retracer les actions sans recopier des secrets ou des données personnelles inutiles.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Confirmer que les transitions et rôles retenus pour les commandes correspondent aux attentes du projet. Revoir la durée de conservation des tentatives de connexion qui servent à limiter les essais, car elles contiennent des adresses e-mail et IP distinctement du journal d'audit. Valider aussi la démonstration complète de l'historique des statuts dans le navigateur.

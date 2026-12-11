@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | En cours | 11/12/26 |
 | 2 | Alertes du tableau de bord | En cours | 11/12/26 |
 | 3 | Préférences de l'utilisateur | En cours | 11/12/26 |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 11/12/26 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -118,19 +118,21 @@ Les libellés sont regroupés dans deux fichiers PHP (`app/lang/fr.php` et `app/
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Bouton pour réessayer | [x] | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/26 | Prototype assisté IA, ETU à confirmer |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/26 | Clé idempotente et reçu atomique en base, prototype assisté IA |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Dans Firefox, sur une copie temporaire de la base, j'ai simulé l'état hors ligne puis une réponse perdue après que le serveur avait traité la création. Le message d'erreur est apparu, les champs sont restés remplis et le bouton « Réessayer » a renvoyé la même clé. Vérifié pour un bien et une commande : une ligne existait après le premier envoi et toujours une seule après la reprise. Les messages de passage hors ligne et de reconnexion ont également été vérifiés.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Le serveur peut enregistrer une création puis perdre la réponse avant qu'elle n'arrive au navigateur.
+L'utilisateur croit alors que l'envoi a échoué et renvoie le même formulaire, ce qui peut créer une seconde ligne.
+Une clé idempotente stable par formulaire est enregistrée avec la création; le nouvel envoi retrouve le même élément au lieu d'en créer un autre.
 
 ---
 
@@ -178,6 +180,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | Assistant IA | Vérifier la corbeille/restauration existante et réserver l'effacement définitif à l'administrateur | Scénario CLI sur copie temporaire : liste corbeille, restauration, suppression définitive et journaux; référence d'une commande contrôlée; middleware non-admin testé; `php -l` et `git diff --check`; parcours navigateur à valider | Le binôme doit vérifier le parcours dans le navigateur et valider la règle des données liées et l'absence de purge automatique |
 | 2 | Assistant IA | Ajouter au tableau de bord les alertes de catégories de location à faible disponibilité et de commandes validées en retard | Scénario CLI sur copie temporaire : annonces sous et au-dessus du seuil, filtre des annonces, commande validée ancienne incluse et commandes brouillon/livrée exclues; `php -l` et `git diff --check`; rendu navigateur à valider | Le binôme doit valider le seuil de 3 annonces par catégorie et le délai de 7 jours; les alertes utilisent la date de création faute de date d'échéance dans le schéma actuel |
 | 3 | Assistant IA | Ajouter les préférences de langue et de notifications, stockées par utilisateur | Migration sur copie temporaire; test du modèle avec relecture par une nouvelle instance, langues autorisées, notifications activées/désactivées; syntaxe PHP et `git diff --check`; parcours navigateur à valider | Le binôme doit relire les traductions, vérifier le changement de langue et la persistance après reconnexion dans un autre navigateur |
+| 4 | Assistant IA | Gérer la perte de connexion sur les formulaires de création et empêcher les doublons lors d'une nouvelle tentative | Firefox sur copie temporaire : état hors ligne/en ligne, réponse perdue après création, saisie conservée, nouvel essai; un bien et une commande restent chacun uniques; `php -l` et `git diff --check` | Le binôme doit relire le JavaScript de reprise, la clé idempotente et la table des reçus, puis refaire le scénario avec les outils réseau du navigateur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

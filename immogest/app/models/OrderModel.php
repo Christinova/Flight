@@ -113,7 +113,12 @@ class OrderModel
         return $stmt->fetchAll();
     }
 
-    public static function create(int $userId, bool $isAdmin, array $lines): int
+    public static function create(
+        int $userId,
+        bool $isAdmin,
+        array $lines,
+        ?string $requestKey = null
+    ): int
     {
         self::validateLineCount($lines);
 
@@ -121,6 +126,19 @@ class OrderModel
         $pdo->beginTransaction();
 
         try {
+            if ($requestKey !== null) {
+                $existingId = IdempotencyModel::ressourceDejaCreee(
+                    $pdo,
+                    $userId,
+                    'order:create',
+                    $requestKey
+                );
+                if ($existingId !== null) {
+                    $pdo->commit();
+                    return $existingId;
+                }
+            }
+
             $stmt = $pdo->prepare(
                 "INSERT INTO orders (user_id, status, total)
                  VALUES (:user_id, 'draft', 0)"
@@ -130,6 +148,9 @@ class OrderModel
 
             self::insertLines($pdo, $orderId, $userId, $isAdmin, $lines, []);
             self::recalculateTotal($pdo, $orderId);
+            if ($requestKey !== null) {
+                IdempotencyModel::memoriser($pdo, $userId, 'order:create', $requestKey, $orderId);
+            }
 
             $pdo->commit();
             return $orderId;
