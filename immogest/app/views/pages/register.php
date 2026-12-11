@@ -9,6 +9,7 @@
 <form method="post" action="/inscription" class="formulaire"
       onsubmit="this.querySelector('button').disabled = true;">
     <?= csrfField() ?>
+    <?= csrfField() ?>
 
     <div class="champ">
         <label for="nom">Nom complet</label>

@@ -9,7 +9,12 @@
 <body>
 <header>
     <nav class="menu">
-        <a class="logo" href="/">ImmoGest</a>
+        <a class="logo" href="/" aria-label="ImmoGest, accueil">
+            <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path d="M4 14.5 16 5l12 9.5M7.5 13v14h17V13M13 27v-8h6v8" />
+            </svg>
+            <span>ImmoGest</span>
+        </a>
         <ul>
             <?php if (currentRole() === null): ?>
                 <li><a href="/connexion">Connexion</a></li>
