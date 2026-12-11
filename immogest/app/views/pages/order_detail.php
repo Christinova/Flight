@@ -40,6 +40,23 @@
     </table>
 </div>
 
+<section class="historique" aria-labelledby="titre-historique-statut">
+    <h2 id="titre-historique-statut">Historique des statuts</h2>
+    <?php if ($statusHistory === []): ?>
+        <p>Aucun changement de statut enregistré.</p>
+    <?php else: ?>
+        <ol>
+            <?php foreach ($statusHistory as $change): ?>
+                <li>
+                    <?= e($statusLabels[$change['old_status']] ?? $change['old_status']) ?>
+                    → <?= e($statusLabels[$change['new_status']] ?? $change['new_status']) ?>
+                    <small><?= e($change['created_at']) ?> — <?= e($change['utilisateur']) ?></small>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    <?php endif; ?>
+</section>
+
 <div class="actions-formulaire">
     <?php if ($canEdit): ?>
         <a class="bouton" href="/commandes/<?= (int) $order['id'] ?>/modifier">Modifier les lignes</a>

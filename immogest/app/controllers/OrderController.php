@@ -45,6 +45,7 @@ class OrderController
             'titre' => 'Commande #' . $order['id'],
             'order' => $order,
             'lines' => OrderModel::getLines($id),
+            'statusHistory' => OrderModel::getStatusHistory($id),
             'canEdit' => $isOwner && $order['status'] === 'draft',
             'isAdmin' => $isAdmin,
             'nextStatuses' => OrderModel::availableStatusTransitions($order['status']),
@@ -201,7 +202,7 @@ class OrderController
         if (
             !is_string($newStatus)
             || !in_array($newStatus, ['validated', 'delivered', 'cancelled'], true)
-            || !OrderModel::changeStatus($id, $newStatus)
+            || !OrderModel::changeStatus($id, $newStatus, (int) $_SESSION['user']['id'])
         ) {
             flash('erreur', 'Ce changement de statut n’est pas autorisé.');
             Flight::redirect('/commandes/' . $id, 303);

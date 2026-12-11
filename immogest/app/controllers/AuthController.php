@@ -5,7 +5,11 @@ class AuthController
 
     public function showRegister(): void
     {
-        Flight::render('pages/register', ['titre' => 'Créer un compte']);
+        Flight::render('pages/register', [
+            'titre' => 'Créer un compte',
+            'erreurs' => [],
+            'anciens' => [],
+        ]);
     }
 
     public function register(): void
@@ -21,7 +25,7 @@ class AuthController
             || !is_string($password)
             || !is_string($confirmation)
         ) {
-            setFlash('danger', 'Veuillez remplir correctement le formulaire.');
+            flash('erreur', 'Veuillez remplir correctement le formulaire.');
             Flight::redirect('/inscription', 303);
             return;
         }
@@ -30,25 +34,25 @@ class AuthController
         $email = strtolower(trim($email));
 
         if ($nom === '' || strlen($nom) > 100) {
-            setFlash('danger', 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.');
+            flash('erreur', 'Le nom est obligatoire et ne doit pas dépasser 100 caractères.');
             Flight::redirect('/inscription', 303);
             return;
         }
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            setFlash('danger', 'Veuillez saisir une adresse e-mail valide.');
+            flash('erreur', 'Veuillez saisir une adresse e-mail valide.');
             Flight::redirect('/inscription', 303);
             return;
         }
 
         if (strlen($password) < 8 || strlen($password) > 72) {
-            setFlash('danger', 'Le mot de passe doit contenir entre 8 et 72 octets.');
+            flash('erreur', 'Le mot de passe doit contenir entre 8 et 72 octets.');
             Flight::redirect('/inscription', 303);
             return;
         }
 
         if ($password !== $confirmation) {
-            setFlash('danger', 'Les deux mots de passe ne correspondent pas.');
+            flash('erreur', 'Les deux mots de passe ne correspondent pas.');
             Flight::redirect('/inscription', 303);
             return;
         }
@@ -58,13 +62,18 @@ class AuthController
             throw new RuntimeException('Impossible de hacher le mot de passe.');
         }
 
-        if (!UserModel::create($nom, $email, $passwordHash)) {
-            setFlash('danger', 'Un compte utilise déjà cette adresse e-mail.');
+        $utilisateurs = new UserModel();
+        if ($utilisateurs->findByEmail($email) !== null) {
+            flash('erreur', 'Un compte utilise déjà cette adresse e-mail.');
             Flight::redirect('/inscription', 303);
             return;
         }
 
-        setFlash('success', 'Votre compte a été créé. Vous pouvez vous connecter.');
+        $userId = $utilisateurs->create($nom, $email, $passwordHash);
+        $jeton = (new EmailVerificationModel())->creerJeton($userId, $email);
+        EmailOutbox::envoyerLienVerification($email, $jeton);
+
+        flash('succes', 'Votre compte a été créé. Vérifiez votre adresse e-mail après connexion.');
         Flight::redirect('/connexion', 303);
     }
 
@@ -213,6 +222,7 @@ class AuthController
 
             unset($user['mot_de_passe']);
             $_SESSION['user'] = $user;
+            $_SESSION['derniere_activite'] = time();
             flash('succes', 'Connexion réussie.');
             Flight::redirect('/', 303);
             return;

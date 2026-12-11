@@ -173,6 +173,16 @@ CREATE TABLE IF NOT EXISTS order_lines (
     quantity   INTEGER NOT NULL CHECK (quantity > 0),
     unit_price REAL NOT NULL CHECK (unit_price >= 0)
 );
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id    INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    old_status  TEXT NULL,
+    new_status  TEXT NOT NULL CHECK (new_status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_order_status_history_order
+ON order_status_history(order_id, created_at, id);
 ");
 
 $pdo->exec("

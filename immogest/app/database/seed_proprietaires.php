@@ -5,21 +5,27 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+$motDePasse = getenv('IMMOGEST_DEMO_PASSWORD');
+if (!is_string($motDePasse) || strlen($motDePasse) < 8 || strlen($motDePasse) > 72) {
+    fwrite(STDERR, "Définissez IMMOGEST_DEMO_PASSWORD (8 à 72 caractères) dans l'environnement avant le seed.\n");
+    exit(1);
+}
+
 require_once __DIR__ . '/../models/Database.php';
 
 $pdo = Database::pdo();
 
 $proprietaires = [
-    ['Jean Rakoto', 'jean@gmail.com', 'Jean12345'],
-    ['Marie Rabe', 'marie@gmail.com', 'Marie12345'],
-    ['Paul Randria', 'paul@gmail.com', 'Paul12345'],
-    ['Sarah Andria', 'sarah@gmail.com', 'Sarah12345'],
-    ['David Rakotobe', 'david@gmail.com', 'David12345'],
-    ['Nina Rasoanaivo', 'nina@gmail.com', 'Nina12345'],
-    ['Kevin Rajaonarison', 'kevin@gmail.com', 'Kevin12345'],
-    ['Lina Razafindrakoto', 'lina@gmail.com', 'Lina12345'],
-    ['Thomas Rabe', 'thomas@gmail.com', 'Thomas12345'],
-    ['Emma Rakoto', 'emma@gmail.com', 'Emma12345']
+    ['Jean Rakoto', 'jean@gmail.com'],
+    ['Marie Rabe', 'marie@gmail.com'],
+    ['Paul Randria', 'paul@gmail.com'],
+    ['Sarah Andria', 'sarah@gmail.com'],
+    ['David Rakotobe', 'david@gmail.com'],
+    ['Nina Rasoanaivo', 'nina@gmail.com'],
+    ['Kevin Rajaonarison', 'kevin@gmail.com'],
+    ['Lina Razafindrakoto', 'lina@gmail.com'],
+    ['Thomas Rabe', 'thomas@gmail.com'],
+    ['Emma Rakoto', 'emma@gmail.com']
 ];
 
 $sql = 'INSERT OR IGNORE INTO users
@@ -32,12 +38,15 @@ foreach ($proprietaires as $proprietaire) {
 
     $nom = $proprietaire[0];
     $email = $proprietaire[1];
-    $motDePasse = password_hash($proprietaire[2], PASSWORD_DEFAULT);
+    $motDePasseHache = password_hash($motDePasse, PASSWORD_DEFAULT);
+    if ($motDePasseHache === false) {
+        throw new RuntimeException('Impossible de hacher le mot de passe de démonstration.');
+    }
 
     $stmt->execute([
         $nom,
         $email,
-        $motDePasse,
+        $motDePasseHache,
         'agent',
         1
     ]);

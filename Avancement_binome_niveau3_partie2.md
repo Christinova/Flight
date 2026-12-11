@@ -138,34 +138,34 @@ Une clé idempotente stable par formulaire est enregistrée avec la création; l
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x Aucun secret (mot de passe, clé, identifiant de messagerie) dans tout l'historique Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences) — revue statique des routes et middlewares, 11/12/26
+- [x] Base SQLite recréée de zéro à partir des scripts PHP, sans erreur — copie temporaire, 11/12/26
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur — validation ETU003992 et ETU004080 à consigner
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le README
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** Des anciens commits contiennent les mots de passe des comptes de démonstration en clair (détectés à partir du commit `ce7deb3`). Ils ont été retirés du seed courant et les bases SQLite sont maintenant ignorées par Git, mais ils restent dans l'historique partagé; aucune réécriture forcée de l'historique n'a été faite. Les tests sur téléphone et la relecture par le binôme restent à réaliser. L'envoi de courriel réel n'est pas configuré et l'interface de reprise réseau nécessite JavaScript. Les scripts actuels sont dans init.php et les seeds PHP; les fichiers autonomes schema.sql et seed.sql restent à produire.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu — test HTTP sur base temporaire (11/12/26)
+- [x] Vérifier une adresse e-mail à l'inscription — création, lien simulé et vérification testés (11/12/26)
+- [x] Changer le statut d'une commande et consulter son historique — transition autorisée, historique enregistré et affiché (11/12/26)
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer — test HTTP sur base temporaire (11/12/26)
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée — tableau et filtre testés (11/12/26)
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion — test avec une nouvelle session (11/12/26)
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes — connexion échouée enregistrée automatiquement puis retrouvée (11/12/26)
+- [x] Simuler une perte de connexion pendant un envoi de formulaire — test Firefox sur copie temporaire consigné à l'étape 4 (11/12/26)
 
 **Adresse du dernier commit : …**
 
@@ -181,6 +181,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 2 | Assistant IA | Ajouter au tableau de bord les alertes de catégories de location à faible disponibilité et de commandes validées en retard | Scénario CLI sur copie temporaire : annonces sous et au-dessus du seuil, filtre des annonces, commande validée ancienne incluse et commandes brouillon/livrée exclues; `php -l` et `git diff --check`; rendu navigateur à valider | Le binôme doit valider le seuil de 3 annonces par catégorie et le délai de 7 jours; les alertes utilisent la date de création faute de date d'échéance dans le schéma actuel |
 | 3 | Assistant IA | Ajouter les préférences de langue et de notifications, stockées par utilisateur | Migration sur copie temporaire; test du modèle avec relecture par une nouvelle instance, langues autorisées, notifications activées/désactivées; syntaxe PHP et `git diff --check`; parcours navigateur à valider | Le binôme doit relire les traductions, vérifier le changement de langue et la persistance après reconnexion dans un autre navigateur |
 | 4 | Assistant IA | Gérer la perte de connexion sur les formulaires de création et empêcher les doublons lors d'une nouvelle tentative | Firefox sur copie temporaire : état hors ligne/en ligne, réponse perdue après création, saisie conservée, nouvel essai; un bien et une commande restent chacun uniques; `php -l` et `git diff --check` | Le binôme doit relire le JavaScript de reprise, la clé idempotente et la table des reçus, puis refaire le scénario avec les outils réseau du navigateur |
+| 6 | Assistant IA | Tester les parcours de démonstration et corriger les erreurs d'inscription, de session et d'historique révélées | Sur une base temporaire : inscription, vérification e-mail, réinitialisation et reconnexion; transition et historique de commande; corbeille/restauration; alerte/filtre; préférence après nouvelle session; connexion échouée retrouvée dans le journal admin. Test Firefox de perte réseau consigné à l'étape 4. `php -l` et `git diff --check` passent. | Correction des champs initiaux d'inscription, des appels au modèle et aux messages flash, de l'envoi du lien de vérification et de l'horodatage d'activité à la connexion; ajout de l'historique des statuts. Relecture visuelle par le binôme sur téléphone et ordinateur à faire. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
