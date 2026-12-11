@@ -13,21 +13,52 @@ class OrderModel
         'cancelled' => [],
     ];
 
-    public static function getByUser(int $userId, bool $isAdmin): array
+    public static function getByUser(
+        int $userId,
+        bool $isAdmin,
+        string $recherche = '',
+        string $statut = '',
+        string $tri = 'date',
+        string $sens = 'desc'
+    ): array
     {
         $pdo = Database::pdo();
+        $colonnesTri = [
+            'id' => 'o.id',
+            'client' => 'u.nom',
+            'statut' => 'o.status',
+            'total' => 'o.total',
+            'date' => 'o.created_at',
+        ];
         $sql = 'SELECT o.id, o.user_id, o.status, o.total, o.created_at,
                        u.nom AS client
                 FROM orders o
                 JOIN users u ON u.id = o.user_id';
+        $conditions = [];
         $parameters = [];
 
         if (!$isAdmin) {
-            $sql .= ' WHERE o.user_id = :user_id';
+            $conditions[] = 'o.user_id = :user_id';
             $parameters['user_id'] = $userId;
         }
 
-        $sql .= ' ORDER BY o.created_at DESC, o.id DESC';
+        if ($recherche !== '') {
+            $conditions[] = '(CAST(o.id AS TEXT) LIKE :recherche ESCAPE \'\\\' OR u.nom LIKE :recherche ESCAPE \'\\\')';
+            $parameters['recherche'] = '%' . addcslashes($recherche, '%_\\') . '%';
+        }
+
+        if ($statut !== '') {
+            $conditions[] = 'o.status = :statut';
+            $parameters['statut'] = $statut;
+        }
+
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+
+        $colonne = $colonnesTri[$tri] ?? $colonnesTri['date'];
+        $direction = strtolower($sens) === 'asc' ? 'ASC' : 'DESC';
+        $sql .= " ORDER BY $colonne $direction, o.id DESC";
         $stmt = $pdo->prepare($sql);
         $stmt->execute($parameters);
 

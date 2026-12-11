@@ -9,32 +9,39 @@
 <body>
 <header>
     <nav class="menu">
-        <a class="logo" href="/">ImmoGest</a>
-        <nav class="navigation">
+        <a class="logo" href="/" aria-label="ImmoGest, accueil">
+            <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path d="M4 14.5 16 5l12 9.5M7.5 13v14h17V13M13 27v-8h6v8" />
+            </svg>
+            <span>ImmoGest</span>
+        </a>
+        <ul>
             <?php if (isset($_SESSION['user'])): ?>
-                <span><?= e($_SESSION['user']['nom']) ?></span>
+                <li><span class="nom-utilisateur"><?= e($_SESSION['user']['nom']) ?></span></li>
                 <?php if (empty($_SESSION['user']['email_verified_at'])): ?>
-                    <a href="/verification">Vérifier mon e-mail</a>
+                    <li><a href="/verification">Vérifier mon e-mail</a></li>
                 <?php else: ?>
-                    <a href="/tableau-de-bord">Tableau de bord</a>
-                    <a href="/produits">Location</a>
-                    <a href="/commandes">Commandes</a>
-                    <a href="/profil">Mon profil</a>
-                    <a href="/biens">Biens</a>
-                    <a href="/corbeille">Corbeille</a>
+                    <li><a href="/tableau-de-bord">Tableau de bord</a></li>
+                    <li><a href="/produits">Location</a></li>
+                    <li><a href="/commandes">Commandes</a></li>
+                    <li><a href="/profil">Mon profil</a></li>
+                    <li><a href="/biens">Biens</a></li>
+                    <li><a href="/corbeille">Corbeille</a></li>
                     <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
-                        <a href="/utilisateurs">Utilisateurs</a>
+                        <li><a href="/utilisateurs">Utilisateurs</a></li>
                     <?php endif; ?>
                 <?php endif; ?>
-                <form action="/deconnexion" method="post">
-                    <?= csrfField() ?>
-                    <button class="lien-navigation" type="submit">Déconnexion</button>
-                </form>
+                <li>
+                    <form action="/deconnexion" method="post">
+                        <?= csrfField() ?>
+                        <button type="submit" class="bouton petit">Déconnexion</button>
+                    </form>
+                </li>
             <?php else: ?>
-                <a href="/connexion">Connexion</a>
-                <a href="/inscription">Inscription</a>
+                <li><a href="/connexion">Connexion</a></li>
+                <li><a href="/inscription">Inscription</a></li>
             <?php endif; ?>
-        </nav>
+        </ul>
     </nav>
 </header>
 <main>

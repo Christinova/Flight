@@ -142,6 +142,7 @@ CREATE TABLE IF NOT EXISTS order_lines (
     quantity   INTEGER NOT NULL CHECK (quantity > 0),
     unit_price REAL NOT NULL CHECK (unit_price >= 0)
 );
+CREATE INDEX IF NOT EXISTS idx_order_lines_bien ON order_lines(bien_id);
 ");
 
 $pdo->exec("
@@ -167,29 +168,10 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_requests_ip_date
 ON password_reset_requests(ip, requested_at);
 ");
 
-$types = ['Appartement', 'Maison', 'Terrain', 'Local commercial'];
-
-$stmt = $pdo->prepare('INSERT OR IGNORE INTO types_bien (nom) VALUES (?)');
-
-foreach ($types as $type) {
-    $stmt->execute([$type]);
+$seed = file_get_contents(__DIR__ . '/seed.sql');
+if ($seed === false) {
+    throw new RuntimeException('Impossible de lire app/database/seed.sql.');
 }
-
-$categories = [
-    'Maison',
-    'Appartement',
-    'Terrain',
-    'Local commercial',
-    'Véhicule',
-    'Matériel informatique',
-    'Matériel événementiel',
-    'Autre'
-];
-
-$stmt = $pdo->prepare('INSERT OR IGNORE INTO categorie (nom) VALUES (?)');
-
-foreach ($categories as $categorie) {
-    $stmt->execute([$categorie]);
-}
+$pdo->exec($seed);
 
 echo "Base à jour : storage/immogest.sqlite\n";

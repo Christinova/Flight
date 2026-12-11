@@ -11,18 +11,29 @@ class OrderController
         'cancelled' => 'Annulée',
     ];
 
+    private const SORTS = ['id', 'client', 'statut', 'total', 'date'];
+
     public function index(): void
     {
         $userId = (int) $_SESSION['user']['id'];
         $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
+        $rechercheBrute = $_GET['q'] ?? '';
+        $recherche = is_string($rechercheBrute) ? trim(mb_substr($rechercheBrute, 0, 80)) : '';
+        $statutBrut = $_GET['statut'] ?? '';
+        $statut = is_string($statutBrut) && isset(self::STATUS_LABELS[$statutBrut]) ? $statutBrut : '';
+        $triBrut = $_GET['tri'] ?? 'date';
+        $tri = is_string($triBrut) && in_array($triBrut, self::SORTS, true) ? $triBrut : 'date';
+        $sensBrut = $_GET['sens'] ?? 'desc';
+        $sens = is_string($sensBrut) && strtolower($sensBrut) === 'asc' ? 'asc' : 'desc';
 
         render('orders', [
             'titre' => 'Commandes',
-            'orders' => OrderModel::getByUser($userId, $isAdmin),
+            'orders' => OrderModel::getByUser($userId, $isAdmin, $recherche, $statut, $tri, $sens),
             'statusLabels' => self::STATUS_LABELS,
             'userId' => $userId,
             'isAdmin' => $isAdmin,
             'csrfToken' => $this->csrfToken(),
+            'filtres' => ['q' => $recherche, 'statut' => $statut, 'tri' => $tri, 'sens' => $sens],
         ]);
     }
 

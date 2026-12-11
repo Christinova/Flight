@@ -1,18 +1,52 @@
+<?php
+$urlTri = static function (string $colonne) use ($filtres): string {
+    $sens = $filtres['tri'] === $colonne && $filtres['sens'] === 'asc' ? 'desc' : 'asc';
+    return '/commandes?' . http_build_query([
+        'q' => $filtres['q'],
+        'statut' => $filtres['statut'],
+        'tri' => $colonne,
+        'sens' => $sens,
+    ]);
+};
+?>
 <h1>Commandes</h1>
 <p><a class="bouton" href="/commandes/nouveau">Nouvelle commande</a></p>
 
+<form method="get" action="/commandes" class="filtres">
+    <div class="champ">
+        <label for="q">Numéro ou client</label>
+        <input type="search" id="q" name="q" maxlength="80" value="<?= e($filtres['q']) ?>"
+               placeholder="Ex. 12 ou Rasoa">
+    </div>
+    <div class="champ">
+        <label for="statut">Statut</label>
+        <select id="statut" name="statut">
+            <option value="">Tous les statuts</option>
+            <?php foreach ($statusLabels as $code => $libelle): ?>
+                <option value="<?= e($code) ?>" <?= $filtres['statut'] === $code ? 'selected' : '' ?>><?= e($libelle) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <input type="hidden" name="tri" value="<?= e($filtres['tri']) ?>">
+    <input type="hidden" name="sens" value="<?= e($filtres['sens']) ?>">
+    <div>
+        <button type="submit" class="bouton">Filtrer</button>
+        <a class="bouton secondaire" href="/commandes">Réinitialiser</a>
+    </div>
+</form>
+
 <?php if ($orders === []): ?>
-    <p>Aucune commande pour le moment.</p>
+    <p><?= $filtres['q'] !== '' || $filtres['statut'] !== '' ? 'Aucune commande ne correspond à ces filtres.' : 'Aucune commande pour le moment.' ?></p>
 <?php else: ?>
     <div class="table-defilante">
         <table class="tableau">
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Client</th>
-                    <th>Statut</th>
-                    <th>Total</th>
-                    <th>Date</th>
+                    <th><a href="<?= e($urlTri('id')) ?>">ID</a></th>
+                    <th><a href="<?= e($urlTri('client')) ?>">Client</a></th>
+                    <th><a href="<?= e($urlTri('statut')) ?>">Statut</a></th>
+                    <th><a href="<?= e($urlTri('total')) ?>">Total</a></th>
+                    <th><a href="<?= e($urlTri('date')) ?>">Date</a></th>
                     <th>Actions</th>
                 </tr>
             </thead>

@@ -3,150 +3,91 @@ class BienEditionController
 {
     public function create(): void
     {
-        $data = [
-            'titre' => '',
-            'type_id' => '',
-            'statut' => 'disponible',
-            'prix' => '',
-            'surface' => '',
-            'adresse' => '',
-            'ville' => '',
-            'description' => '',
-        ];
-
-        if ($id !== null) {
-            $data = $this->findEditableBien($id);
-            if ($data === null) {
-                $this->notFound();
-                return;
-            }
-        }
-
-        Flight::render('pages/bien_form', [
-            'titre' => $id === null ? 'Ajouter un bien' : 'Modifier un bien',
-            'bien' => $data,
-            'types' => BienModel::types(),
-            'errors' => [],
-            'csrfToken' => $this->csrfToken(),
-            'action' => $id === null ? '/biens/nouveau' : '/biens/' . $id . '/modifier',
-        ]);
+        $retour = safeLocalReturn($_GET['retour'] ?? '/biens', '/biens');
+        $this->afficher('Ajouter un bien', '/biens', ['statut' => 'disponible'], [], null, 200, $retour);
     }
 
     public function store(): void
     {
-        $postedToken = $_POST['_csrf_token'] ?? null;
-        if (
-            !is_string($postedToken)
-            || !isset($_SESSION['_csrf_token'])
-            || !hash_equals($_SESSION['_csrf_token'], $postedToken)
-        ) {
-            Flight::response()->status(403);
-            Flight::render('pages/403', ['titre' => 'Accès refusé']);
+        $retour = safeLocalReturn($_POST['retour'] ?? '/biens', '/biens');
+        [$valeurs, $donnees, $erreurs] = $this->lireEtValider();
+
+        if ($erreurs) {
+            $this->afficher('Ajouter un bien', '/biens', $valeurs, $erreurs, null, 422, $retour);
             return;
         }
 
-        if ($id !== null && $this->findEditableBien($id) === null) {
-            $this->notFound();
-            return;
-        }
+        (new BienModel())->creer($donnees, (int) $_SESSION['user']['id']);
 
-        $data = [
-            'titre' => $this->postedString('titre'),
-            'type_id' => $this->postedString('type_id'),
-            'statut' => $this->postedString('statut'),
-            'prix' => $this->postedString('prix'),
-            'surface' => $this->postedString('surface'),
-            'adresse' => $this->postedString('adresse'),
-            'ville' => $this->postedString('ville'),
-            'description' => $this->postedString('description'),
-        ];
-        $errors = [];
-        $data['titre'] = trim($data['titre']);
-        $data['adresse'] = trim($data['adresse']);
-        $data['ville'] = trim($data['ville']);
-        $data['description'] = trim($data['description']);
-
-        if ($data['titre'] === '' || strlen($data['titre']) > 150) {
-            $errors[] = 'Le titre est obligatoire et ne doit pas dépasser 150 caractères.';
-        }
-
-        $typeId = filter_var($data['type_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $knownTypeIds = array_map('intval', array_column(BienModel::types(), 'id'));
-        if ($typeId === false || !in_array($typeId, $knownTypeIds, true)) {
-            $errors[] = 'Veuillez choisir un type de bien valide.';
-        }
-
-        if (!in_array($data['statut'], self::STATUSES, true)) {
-            $errors[] = 'Veuillez choisir un statut valide.';
-        }
-
-        $price = $this->positiveNumber($data['prix']);
-        if ($price === null) {
-            $errors[] = 'Le prix doit être un nombre supérieur à zéro.';
-        }
-
-        $surface = null;
-        if ($data['surface'] !== '') {
-            $surface = $this->positiveNumber($data['surface']);
-            if ($surface === null) {
-                $errors[] = 'La surface doit être vide ou un nombre supérieur à zéro.';
-            }
-        }
-
-        if (strlen($data['adresse']) > 255 || strlen($data['ville']) > 120) {
-            $errors[] = 'L’adresse ne doit pas dépasser 255 caractères et la ville 120 caractères.';
-        }
-        if (strlen($data['description']) > 5000) {
-            $errors[] = 'La description ne doit pas dépasser 5 000 caractères.';
-        }
-
-        if ($errors !== []) {
-            Flight::response()->status(422);
-            Flight::render('pages/bien_form', [
-                'titre' => $id === null ? 'Ajouter un bien' : 'Modifier un bien',
-                'bien' => $data,
-                'types' => BienModel::types(),
-                'errors' => $errors,
-                'csrfToken' => $this->csrfToken(),
-                'action' => $id === null ? '/biens/nouveau' : '/biens/' . $id . '/modifier',
-            ]);
-            return;
-        }
-
-        $bienData = [
-            'type_id' => $typeId,
-            'titre' => $data['titre'],
-            'description' => $data['description'] === '' ? null : $data['description'],
-            'statut' => $data['statut'],
-            'prix' => $price,
-            'surface' => $surface,
-            'adresse' => $data['adresse'] === '' ? null : $data['adresse'],
-            'ville' => $data['ville'] === '' ? null : $data['ville'],
-        ];
-        $userId = (int) $_SESSION['user']['id'];
-        $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
-
-        if ($id === null) {
-            $id = BienModel::create($bienData, $userId);
-            setFlash('success', 'Nouveau bien ajouté.');
-        } elseif (BienModel::update($id, $bienData, $userId, $isAdmin)) {
-            setFlash('success', 'Bien mis à jour avec succès.');
-        } else {
-            $this->notFound();
-            return;
-        }
-
-        unset($_SESSION['_csrf_token']);
-        Flight::redirect('/biens/' . $id, 303);
+        flash('succes', 'Le bien « ' . $donnees['titre'] . ' » a été ajouté.');
+        Flight::redirect($retour);
     }
 
-    private function findEditableBien(int $id): ?array
+    public function edit(string $id): void
     {
-        return BienModel::findForEdit(
-            $id,
-            (int) $_SESSION['user']['id'],
-            ($_SESSION['user']['role'] ?? '') === 'admin'
+        $bien = $this->bienDuUtilisateur((int) $id);
+        $retour = safeLocalReturn($_GET['retour'] ?? '/biens', '/biens');
+
+        $this->afficher(
+            'Modifier le bien',
+            '/biens/' . (int) $bien['id'] . '/modifier',
+            [
+                'titre'   => $bien['titre'],
+                'type_id' => (string) $bien['type_id'],
+                'adresse' => $bien['adresse'],
+                'ville'   => $bien['ville'],
+                'surface' => $this->formater((float) $bien['surface']),
+                'prix'    => $this->formater((float) $bien['prix']),
+                'statut'  => $bien['statut'],
+            ],
+            [],
+            (int) $bien['id'],
+            200,
+            $retour
         );
+    }
+
+    public function update(string $id): void
+    {
+        $bien = $this->bienDuUtilisateur((int) $id);
+        $action = '/biens/' . (int) $bien['id'] . '/modifier';
+        $retour = safeLocalReturn($_POST['retour'] ?? '/biens', '/biens');
+
+        [$valeurs, $donnees, $erreurs] = $this->lireEtValider();
+
+        if ($erreurs) {
+            $this->afficher('Modifier le bien', $action, $valeurs, $erreurs, (int) $bien['id'], 422, $retour);
+            return;
+        }
+
+        (new BienModel())->modifier((int) $bien['id'], (int) $_SESSION['user']['id'], $donnees);
+
+        flash('succes', 'Le bien « ' . $donnees['titre'] . ' » a été modifié.');
+        Flight::redirect($retour);
+    }
+
+    private function bienDuUtilisateur(int $id): array
+    {
+        $bien = (new BienModel())->trouver($id);
+
+        if ($bien === null || (int) $bien['user_id'] !== (int) $_SESSION['user']['id']) {
+            abort(404, '404', ['titre' => 'Page introuvable']);
+        }
+        return $bien;
+    }
+
+    private function afficher(string $titre, string $action, array $valeurs, array $erreurs, ?int $bienId, int $status = 200, string $retour = '/biens'): void
+    {
+        render('bien_form', [
+            'titre'   => $titre,
+            'action'  => $action,
+            'valeurs' => $valeurs,
+            'erreurs' => $erreurs,
+            'bienId'  => $bienId,
+            'retour'  => $retour,
+            'types'   => (new BienModel())->types(),
+            'statuts' => BienModel::STATUTS,
+        ], $status);
     }
 
     private function formater(float $n): string

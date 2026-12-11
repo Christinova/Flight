@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+  <title id="title">Maquette mobile du formulaire de commande</title>
+  <desc id="desc">Formulaire à trois lignes de biens et quantités, avec bouton de création et annulation.</desc>
+  <rect width="390" height="844" fill="#f2f7f5"/>
+  <rect width="390" height="144" fill="#18332f"/>
+  <rect y="141" width="390" height="3" fill="#73b89e"/>
+  <rect x="16" y="18" width="31" height="31" rx="6" fill="#294b44"/>
+  <path d="m21 31 10-8 10 8M24 30v12h14V30M29 42v-6h5v6" fill="none" stroke="#a9d8c6" stroke-width="1.7" stroke-linejoin="round"/>
+  <text x="55" y="42" fill="#fff" font-family="Georgia,serif" font-size="23" font-weight="bold">ImmoGest</text>
+  <g fill="#f3faf6" font-family="Arial,sans-serif" font-size="13">
+    <text x="24" y="78">Rasoa</text><text x="94" y="78">Tableau de bord</text><text x="24" y="112">Commandes</text><text x="127" y="112">Mon profil</text><text x="220" y="112">Biens</text><text x="269" y="112">Corbeille</text>
+  </g>
+  <rect x="16" y="122" width="104" height="29" rx="4" fill="#167a68"/>
+  <text x="28" y="142" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="bold">Déconnexion</text>
+  <text x="10" y="182" fill="#10584d" font-family="Arial,sans-serif" font-size="15">← Retour aux commandes</text>
+  <text x="10" y="226" fill="#18332f" font-family="Georgia,serif" font-size="28" font-weight="bold">Nouvelle commande</text>
+  <rect x="10" y="248" width="370" height="520" rx="8" fill="#fff" stroke="#dce7e2"/>
+  <text x="35" y="291" fill="#18332f" font-family="Georgia,serif" font-size="23" font-weight="bold">Lignes de commande</text>
+  <g fill="#18332f" font-family="Arial,sans-serif" font-size="14" font-weight="bold">
+    <text x="35" y="335">Bien</text><text x="260" y="335">Quantité</text>
+    <text x="35" y="427">Bien</text><text x="260" y="427">Quantité</text>
+    <text x="35" y="519">Bien</text><text x="260" y="519">Quantité</text>
+  </g>
+  <g fill="#fbfdfc" stroke="#bdcec7">
+    <rect x="35" y="346" width="213" height="46" rx="4"/><rect x="260" y="346" width="95" height="46" rx="4"/>
+    <rect x="35" y="438" width="213" height="46" rx="4"/><rect x="260" y="438" width="95" height="46" rx="4"/>
+    <rect x="35" y="530" width="213" height="46" rx="4"/><rect x="260" y="530" width="95" height="46" rx="4"/>
+  </g>
+  <g fill="#344843" font-family="Arial,sans-serif" font-size="14">
+    <text x="48" y="374">Choisir un bien</text><text x="275" y="374">1</text>
+    <text x="48" y="466">Choisir un bien</text><text x="275" y="466">1</text>
+    <text x="48" y="558">Choisir un bien</text><text x="275" y="558">1</text>
+  </g>
+  <g fill="#344843"><path d="m228 365 8 0-4 5zM228 457h8l-4 5zM228 549h8l-4 5z"/></g>
+  <rect x="35" y="620" width="190" height="48" rx="5" fill="#167a68"/>
+  <text x="51" y="650" fill="#fff" font-family="Arial,sans-serif" font-size="15" font-weight="bold">Créer la commande</text>
+  <rect x="237" y="620" width="98" height="48" rx="5" fill="#e4f3ed" stroke="#c9e4d8"/>
+  <text x="253" y="650" fill="#18332f" font-family="Arial,sans-serif" font-size="15" font-weight="bold">Annuler</text>
+  <text x="26" y="812" fill="#5b6f68" font-family="Arial,sans-serif" font-size="13">ImmoGest · gestion immobilière</text>
+</svg>
