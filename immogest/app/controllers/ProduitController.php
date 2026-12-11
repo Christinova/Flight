@@ -4,12 +4,14 @@ class ProduitController
 {
     public function show(string $id): void
     {
+        $retour = safeLocalReturn($_GET['retour'] ?? '/produits', '/produits');
         $produit = (new ProduitModel())->trouverDisponible((int) $id);
 
         if ($produit === null) {
             render('produit_detail', [
                 'titre' => 'Annonce introuvable',
                 'produit' => null,
+                'retour' => $retour,
             ], 404);
             return;
         }
@@ -17,6 +19,7 @@ class ProduitController
         render('produit_detail', [
             'titre' => $produit['titre'],
             'produit' => $produit,
+            'retour' => $retour,
         ]);
     }
 

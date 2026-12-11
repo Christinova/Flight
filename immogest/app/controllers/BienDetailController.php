@@ -3,6 +3,7 @@ class BienDetailController
 {
     public function show(string $id): void
     {
+        $retour = safeLocalReturn($_GET['retour'] ?? '/biens', '/biens');
         $biens = new BienModel();
         $bien = $biens->trouverDetail((int) $id);
 
@@ -20,6 +21,7 @@ class BienDetailController
             'statuts'      => BienModel::STATUTS,
             'peutModifier' => $estProprietaire,
             'estAdmin'     => $estAdmin,
+            'retour'       => $retour,
         ]);
     }
 }

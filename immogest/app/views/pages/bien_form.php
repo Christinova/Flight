@@ -3,7 +3,7 @@ $classe = fn(string $cle): string => isset($erreurs[$cle]) ? 'champ champ-erreur
 $v = fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
 ?>
 <nav class="ariane" aria-label="Fil d'Ariane">
-    <a href="/">Accueil</a> › <a href="/biens">Mes biens</a> › <?= e($titre) ?>
+    <a href="/">Accueil</a> › <a href="<?= e($retour) ?>">Mes biens</a> › <?= e($titre) ?>
 </nav>
 
 <h1><?= e($titre) ?></h1>
@@ -15,6 +15,7 @@ $v = fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
 <?php endif; ?>
 
 <form method="post" action="<?= e($action) ?>" class="formulaire formulaire-large" data-prevent-double-submit>
+    <input type="hidden" name="retour" value="<?= e($retour) ?>">
     <div class="<?= $classe('titre') ?>">
         <label for="titre">Titre</label>
         <input type="text" id="titre" name="titre" minlength="3" maxlength="150" required
@@ -80,5 +81,5 @@ $v = fn(string $cle): string => (string) ($valeurs[$cle] ?? '');
     </div>
 
     <button type="submit" class="bouton">Enregistrer</button>
-    <a href="/biens">Annuler</a>
+    <a href="<?= e($retour) ?>">Annuler</a>
 </form>

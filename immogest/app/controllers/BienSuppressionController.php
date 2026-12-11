@@ -18,23 +18,26 @@ class BienSuppressionController
     public function confirmer(string $id): void
     {
         $bien = $this->charger((int) $id, false);
+        $retour = safeLocalReturn($_GET['retour'] ?? '/biens', '/biens');
         render('bien_confirmation', [
             'titre'  => 'Mettre ce bien à la corbeille ?',
             'bien'   => $bien,
             'mode'   => 'corbeille',
             'action' => '/biens/' . (int) $bien['id'] . '/supprimer',
-            'retour' => '/biens/' . (int) $bien['id'],
+            'retour' => '/biens/' . (int) $bien['id'] . '?retour=' . rawurlencode($retour),
+            'retourListe' => $retour,
         ]);
     }
 
     public function supprimer(string $id): void
     {
+        $retour = safeLocalReturn($_POST['retour'] ?? '/biens', '/biens');
         $titre = (new BienModel())->mettreALaCorbeille((int) $id, $this->userId());
         if ($titre === null) {
             abort(404, '404', ['titre' => 'Page introuvable']);
         }
         flash('succes', 'Le bien « ' . $titre . ' » a été mis à la corbeille. Vous pouvez le restaurer depuis la corbeille.');
-        Flight::redirect('/biens');
+        Flight::redirect($retour);
     }
 
     public function corbeille(): void

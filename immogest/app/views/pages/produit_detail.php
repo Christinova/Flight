@@ -1,5 +1,5 @@
 <nav class="ariane" aria-label="Fil d'Ariane">
-    <a href="/">Accueil</a> › <a href="/produits">Locations</a> ›
+    <a href="/">Accueil</a> › <a href="<?= e($retour) ?>">Locations</a> ›
     <?= e($produit['titre'] ?? 'Annonce introuvable') ?>
 </nav>
 
@@ -8,7 +8,7 @@
         <p class="produits-surtitre">LOCATION IMMOBILIÈRE</p>
         <h1>Cette annonce n'est plus disponible.</h1>
         <p>Elle a peut-être été retirée ou louée entre-temps.</p>
-        <a href="/produits" class="bouton">Retour aux locations</a>
+        <a href="<?= e($retour) ?>" class="bouton">Retour aux locations</a>
     </section>
 <?php else: ?>
     <article class="produit-detail">
@@ -55,7 +55,7 @@
                 </div>
             </dl>
 
-            <a href="/produits" class="bouton secondaire">Retour aux locations</a>
+            <a href="<?= e($retour) ?>" class="bouton secondaire">Retour aux locations</a>
         </div>
     </article>
 <?php endif; ?>

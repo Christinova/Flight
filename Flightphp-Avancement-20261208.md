@@ -44,7 +44,7 @@ En cous
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | En cours | 11/12/26 |
 | 7 | Profil et paramètres | Terminé | 11/12/26 |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | En cours | 11/12/26 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -198,15 +198,15 @@ Pour un compte non administrateur, le tableau de bord ajoute `AND user_id = ?`, 
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [ ] Retour arrière et rafraîchissement sans perte de contexte (parcours navigateur à vérifier)
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** à vérifier manuellement avant de clôturer l'étape.
 
 ---
 
@@ -256,6 +256,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 4 | Assistant IA | Compléter les validations, erreurs par champ, conservation des saisies et protection contre le double envoi | Vérification de syntaxe PHP avec `php -l`; les parcours de formulaire restent à tester manuellement par le binôme | Contrôleurs et vues ajustés; le binôme doit relire, tester les cas valides/invalides et expliquer les règles avant la remise |
 | 6 | Assistant IA | Créer un tableau de bord adapté aux données immobilières présentes | Vérification de syntaxe PHP et comparaison des agrégats aux requêtes des listes; parcours navigateur à vérifier par le binôme | Le tableau de bord affiche les biens et annonces; le vrai chiffre d'affaires attend l'enregistrement des ventes, contrats ou paiements |
 | 7 | Assistant IA | Ajouter la modification des coordonnées et du mot de passe sur le profil | Vérification de syntaxe PHP; test CLI des deux formulaires avec `role=admin` ajouté artificiellement, le rôle est resté inchangé | Le binôme doit relire les requêtes à liste blanche et confirmer le fonctionnement dans le navigateur |
+| 8 | Assistant IA | Préserver les filtres lors des retours depuis les détails/formulaires et ajouter des retours visuels d'action | Relecture des modifications; parcours retour/rafraîchissement et vérification dans le navigateur à réaliser par le binôme | Retours locaux limités aux filtres connus, messages flash accessibles, état d'envoi et consigne pour liste vide; étape à clôturer après parcours navigateur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

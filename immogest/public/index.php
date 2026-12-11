@@ -34,6 +34,9 @@ if (isset($_SESSION['user'])) {
 Flight::path(__DIR__ . '/../app/models');
 Flight::path(__DIR__ . '/../app/controllers');
 Flight::path(__DIR__ . '/../app/middlewares');
+// Les détails techniques restent dans les journaux serveur, jamais dans la réponse publique.
+Flight::set('flight.debug', false);
+Flight::set('flight.log_errors', true);
 
 // ---------- Pages publiques ----------
 

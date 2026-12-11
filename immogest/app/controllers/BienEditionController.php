@@ -3,27 +3,30 @@ class BienEditionController
 {
     public function create(): void
     {
-        $this->afficher('Ajouter un bien', '/biens', ['statut' => 'disponible'], [], null);
+        $retour = safeLocalReturn($_GET['retour'] ?? '/biens', '/biens');
+        $this->afficher('Ajouter un bien', '/biens', ['statut' => 'disponible'], [], null, 200, $retour);
     }
 
     public function store(): void
     {
+        $retour = safeLocalReturn($_POST['retour'] ?? '/biens', '/biens');
         [$valeurs, $donnees, $erreurs] = $this->lireEtValider();
 
         if ($erreurs) {
-            $this->afficher('Ajouter un bien', '/biens', $valeurs, $erreurs, null, 422);
+            $this->afficher('Ajouter un bien', '/biens', $valeurs, $erreurs, null, 422, $retour);
             return;
         }
 
         (new BienModel())->creer($donnees, (int) $_SESSION['user']['id']);
 
         flash('succes', 'Le bien « ' . $donnees['titre'] . ' » a été ajouté.');
-        Flight::redirect('/biens');
+        Flight::redirect($retour);
     }
 
     public function edit(string $id): void
     {
         $bien = $this->bienDuUtilisateur((int) $id);
+        $retour = safeLocalReturn($_GET['retour'] ?? '/biens', '/biens');
 
         $this->afficher(
             'Modifier le bien',
@@ -38,7 +41,9 @@ class BienEditionController
                 'statut'  => $bien['statut'],
             ],
             [],
-            (int) $bien['id']
+            (int) $bien['id'],
+            200,
+            $retour
         );
     }
 
@@ -46,18 +51,19 @@ class BienEditionController
     {
         $bien = $this->bienDuUtilisateur((int) $id);
         $action = '/biens/' . (int) $bien['id'] . '/modifier';
+        $retour = safeLocalReturn($_POST['retour'] ?? '/biens', '/biens');
 
         [$valeurs, $donnees, $erreurs] = $this->lireEtValider();
 
         if ($erreurs) {
-            $this->afficher('Modifier le bien', $action, $valeurs, $erreurs, (int) $bien['id'], 422);
+            $this->afficher('Modifier le bien', $action, $valeurs, $erreurs, (int) $bien['id'], 422, $retour);
             return;
         }
 
         (new BienModel())->modifier((int) $bien['id'], (int) $_SESSION['user']['id'], $donnees);
 
         flash('succes', 'Le bien « ' . $donnees['titre'] . ' » a été modifié.');
-        Flight::redirect('/biens');
+        Flight::redirect($retour);
     }
 
     private function bienDuUtilisateur(int $id): array
@@ -70,7 +76,7 @@ class BienEditionController
         return $bien;
     }
 
-    private function afficher(string $titre, string $action, array $valeurs, array $erreurs, ?int $bienId, int $status = 200): void
+    private function afficher(string $titre, string $action, array $valeurs, array $erreurs, ?int $bienId, int $status = 200, string $retour = '/biens'): void
     {
         render('bien_form', [
             'titre'   => $titre,
@@ -78,6 +84,7 @@ class BienEditionController
             'valeurs' => $valeurs,
             'erreurs' => $erreurs,
             'bienId'  => $bienId,
+            'retour'  => $retour,
             'types'   => (new BienModel())->types(),
             'statuts' => BienModel::STATUTS,
         ], $status);

@@ -11,17 +11,17 @@ $badge = fn(string $s): string =>
 ?>
 <nav class="ariane" aria-label="Fil d'Ariane">
     <a href="/">Accueil</a> ›
-    <a href="/biens"><?= $estAdmin ? 'Tous les biens' : 'Mes biens' ?></a> ›
+    <a href="<?= e($retour) ?>"><?= $estAdmin ? 'Tous les biens' : 'Mes biens' ?></a> ›
     <?= e($bien['titre']) ?>
 </nav>
 
 <h1><?= e($bien['titre']) ?> <?= $badge($bien['statut']) ?></h1>
 
 <div class="actions">
-    <a class="bouton secondaire" href="/biens">← Retour à la liste</a>
+    <a class="bouton secondaire" href="<?= e($retour) ?>">← Retour à la liste</a>
     <?php if ($peutModifier): ?>
-        <a class="bouton" href="/biens/<?= (int) $bien['id'] ?>/modifier">Modifier</a>
-        <a class="bouton danger" href="/biens/<?= (int) $bien['id'] ?>/supprimer">Supprimer</a>
+        <a class="bouton" href="/biens/<?= (int) $bien['id'] ?>/modifier?retour=<?= e(rawurlencode($retour)) ?>">Modifier</a>
+        <a class="bouton danger" href="/biens/<?= (int) $bien['id'] ?>/supprimer?retour=<?= e(rawurlencode($retour)) ?>">Supprimer</a>
     <?php endif; ?>
 </div>
 

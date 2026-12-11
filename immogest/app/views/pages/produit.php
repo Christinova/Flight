@@ -142,7 +142,7 @@
 
                     </div>
 
-                    <a href="/produits/<?= (int) $produit['id'] ?>"
+                    <a href="/produits/<?= (int) $produit['id'] ?>?retour=<?= e(rawurlencode(safeLocalReturn('/produits?' . http_build_query(['q' => $recherche, 'categorie' => $categorieSelectionnee]), '/produits'))) ?>"
                        class="bouton secondaire produit-bouton">
 
                         Voir les détails

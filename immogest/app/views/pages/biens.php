@@ -20,6 +20,8 @@ $colonnes = [
     'date' => 'Date',
 ];
 $filtresActifs = $f['q'] !== '' || $f['type'] > 0 || $f['statut'] !== '';
+$retour = safeLocalReturn($_SERVER['REQUEST_URI'] ?? '/biens', '/biens');
+$retourEncode = rawurlencode($retour);
 ?>
 <nav class="ariane" aria-label="Fil d'Ariane">
     <a href="/">Accueil</a> › <?= e($titre) ?>
@@ -27,7 +29,7 @@ $filtresActifs = $f['q'] !== '' || $f['type'] > 0 || $f['statut'] !== '';
 
 <h1><?= e($titre) ?></h1>
 
-<p><a class="bouton" href="/biens/nouveau">+ Ajouter un bien</a></p>
+<p><a class="bouton" href="/biens/nouveau?retour=<?= e($retourEncode) ?>">+ Ajouter un bien</a></p>
 
 <form method="get" action="/biens" class="filtres">
     <div class="champ">
@@ -105,7 +107,7 @@ $filtresActifs = $f['q'] !== '' || $f['type'] > 0 || $f['statut'] !== '';
             <tbody>
             <?php foreach ($liste as $bien): ?>
                 <tr>
-                    <td><a href="/biens/<?= (int) $bien['id'] ?>"><?= e($bien['titre']) ?></a><br><small><?= e($bien['adresse']) ?></small></td>
+                    <td><a href="/biens/<?= (int) $bien['id'] ?>?retour=<?= e($retourEncode) ?>"><?= e($bien['titre']) ?></a><br><small><?= e($bien['adresse']) ?></small></td>
                     <td><?= e($bien['type_nom']) ?></td>
                     <td><?= e($bien['ville']) ?></td>
                     <td><?= e(number_format((float) $bien['surface'], 0, ',', ' ')) ?> m²</td>
@@ -115,7 +117,7 @@ $filtresActifs = $f['q'] !== '' || $f['type'] > 0 || $f['statut'] !== '';
                     </td>
                     <td><?= e($bien['created_at']) ?></td>
                     <?php if ($estAdmin): ?><td><?= e($bien['agent_nom']) ?></td><?php endif; ?>
-                    <td><?php if ((int) $bien['user_id'] === (int) $_SESSION['user']['id']): ?><a href="/biens/<?= (int) $bien['id'] ?>/modifier">Modifier</a> · <a href="/biens/<?= (int) $bien['id'] ?>/supprimer">Supprimer</a><?php endif; ?></td>
+                    <td><?php if ((int) $bien['user_id'] === (int) $_SESSION['user']['id']): ?><a href="/biens/<?= (int) $bien['id'] ?>/modifier?retour=<?= e($retourEncode) ?>">Modifier</a> · <a href="/biens/<?= (int) $bien['id'] ?>/supprimer?retour=<?= e($retourEncode) ?>">Supprimer</a><?php endif; ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

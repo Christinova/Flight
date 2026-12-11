@@ -4,7 +4,7 @@
     <?php if ($definitif): ?>
         <a href="/corbeille">Corbeille</a>
     <?php else: ?>
-        <a href="/biens">Mes biens</a>
+        <a href="<?= e($retourListe ?? '/biens') ?>">Mes biens</a>
     <?php endif; ?>
     › Confirmation
 </nav>
@@ -21,7 +21,8 @@
     <?php else: ?>
         <p>Le bien disparaîtra de votre liste. Vous pourrez le restaurer à tout moment depuis la corbeille.</p>
     <?php endif; ?>
-    <form method="post" action="<?= e($action) ?>" data-prevent-double-submit>
+    <form method="post" action="<?= e($action) ?>" data-prevent-double-submit data-loading-label="Traitement en cours…">
+        <?php if (!$definitif): ?><input type="hidden" name="retour" value="<?= e($retourListe ?? '/biens') ?>"><?php endif; ?>
         <button type="submit" class="bouton danger">
             <?= $definitif ? 'Supprimer définitivement' : 'Mettre à la corbeille' ?>
         </button>

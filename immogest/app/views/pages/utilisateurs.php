@@ -1,7 +1,7 @@
 <h1>Utilisateurs</h1>
 
 <?php if (!$users): ?>
-    <p>Aucun utilisateur pour le moment.</p>
+    <p>Aucun utilisateur pour le moment. Les comptes apparaîtront ici après leur inscription.</p>
 <?php else: ?>
     <table class="tableau">
         <thead>

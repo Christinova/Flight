@@ -24,6 +24,59 @@ function pullFlashes(): array
     return $flashes;
 }
 
+// Ne conserve que les filtres connus d'une liste locale pour éviter les redirections externes.
+function safeLocalReturn($candidate, string $path): string
+{
+    if (!is_string($candidate) || strlen($candidate) > 1000) {
+        return $path;
+    }
+
+    $parts = parse_url($candidate);
+    if ($parts === false || ($parts['path'] ?? '') !== $path || isset($parts['scheme']) || isset($parts['host'])) {
+        return $path;
+    }
+
+    $raw = [];
+    parse_str($parts['query'] ?? '', $raw);
+    $params = [];
+
+    if ($path === '/biens') {
+        if (isset($raw['q']) && is_string($raw['q'])) {
+            $q = mb_substr(trim($raw['q']), 0, 100);
+            if ($q !== '') {
+                $params['q'] = $q;
+            }
+        }
+        if (isset($raw['type']) && (is_string($raw['type']) || is_int($raw['type'])) && ctype_digit((string) $raw['type'])) {
+            $params['type'] = max(0, (int) $raw['type']);
+        }
+        if (isset($raw['statut']) && in_array($raw['statut'], ['', 'disponible', 'reserve', 'vendu'], true) && $raw['statut'] !== '') {
+            $params['statut'] = $raw['statut'];
+        }
+        if (isset($raw['tri']) && in_array($raw['tri'], ['titre', 'type', 'ville', 'surface', 'prix', 'statut', 'date'], true)) {
+            $params['tri'] = $raw['tri'];
+        }
+        if (isset($raw['sens']) && in_array($raw['sens'], ['asc', 'desc'], true)) {
+            $params['sens'] = $raw['sens'];
+        }
+        if (isset($raw['page']) && (is_string($raw['page']) || is_int($raw['page'])) && ctype_digit((string) $raw['page'])) {
+            $params['page'] = min(10000, max(1, (int) $raw['page']));
+        }
+    } elseif ($path === '/produits') {
+        if (isset($raw['q']) && is_string($raw['q'])) {
+            $q = mb_substr(trim($raw['q']), 0, 100);
+            if ($q !== '') {
+                $params['q'] = $q;
+            }
+        }
+        if (isset($raw['categorie']) && (is_string($raw['categorie']) || is_int($raw['categorie'])) && ctype_digit((string) $raw['categorie'])) {
+            $params['categorie'] = max(0, (int) $raw['categorie']);
+        }
+    }
+
+    return $path . ($params ? '?' . http_build_query($params) : '');
+}
+
 // Affiche une vue dans le layout commun
 function render(string $vue, array $data = [], int $status = 200): void
 {
