@@ -5,7 +5,11 @@ class AuthController
 
     public function showRegister(): void
     {
-        Flight::render('pages/register', ['titre' => 'Créer un compte']);
+        render('register', [
+            'titre' => 'Créer un compte',
+            'erreurs' => [],
+            'anciens' => [],
+        ]);
     }
 
     public function register(): void
@@ -72,7 +76,11 @@ class AuthController
 
     public function showLogin(): void
     {
-        Flight::render('pages/login', ['titre' => 'Connexion']);
+        render('login', [
+            'titre' => 'Connexion',
+            'erreurs' => [],
+            'anciens' => [],
+        ]);
     }
 
     public function showForgotPassword(): void

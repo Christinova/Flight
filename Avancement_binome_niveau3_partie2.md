@@ -195,7 +195,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/26 | Durée non chronométrée | Étapes 1 à 3 : corbeille et restauration, alertes du tableau de bord, préférences de langue et de notifications; contrôles CLI sur copie temporaire, vérification PHP et mise à jour du suivi | Parcours navigateur par les deux membres; ETU004080 réalise les étapes 4, 5 et 6, puis complète les essais et la démonstration | La durée n'a pas été relevée; les validations sur téléphone et ordinateur restent à faire |
 
 ---
 
@@ -203,19 +203,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | ETU003992 — étapes 1, 2 et 3 : prototype de la corbeille, alertes du tableau de bord et préférences persistantes; tests CLI et documentation. Relecture et validation par le binôme à effectuer. |
+| Membre 2 (ETU 2) | ETU004080 — responsable désigné des étapes 4 (perte de connexion), 5 (contrôle qualité) et 6 (jalon et démonstration). Réalisation et résultats à renseigner après exécution. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Les étapes 1 à 3 de la partie 2 disposent d'un prototype : corbeille/restauration des biens avec journalisation, alertes calculées en SQL et préférences utilisateur enregistrées en base. Des scénarios CLI ont été réalisés sur une copie temporaire de la base. Les parcours navigateur et la validation croisée restent à effectuer.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Les branches Git ont divergé au cours du travail et les contrôleurs, modèles et vues du projet n'étaient pas toujours cohérents. Le domaine immobilier ne possède pas de quantité de stock ni de date d'échéance pour les commandes; des règles explicites ont donc été proposées (seuil de 3 annonces disponibles par catégorie et retard après 7 jours au statut `validated`). Le binôme doit confirmer ces règles.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Les routes associent une URL et une méthode HTTP à un contrôleur; les middlewares limitent l'accès selon la session et le rôle. Les formulaires envoient des données au serveur, qui doit les valider et protéger les requêtes POST par un jeton CSRF. Les modèles lisent et modifient SQLite au moyen de requêtes préparées; les clés étrangères et les transactions protègent les relations entre données.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** L'IA sert à proposer une conception et des changements de code, mais ceux-ci sont comparés au projet réel, vérifiés par analyse syntaxique et exercés sur une copie temporaire de la base. Le binôme doit comprendre les règles métier, relire le code et effectuer les parcours navigateur avant de déclarer une étape terminée.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Confirmer que les règles proposées pour les alertes (3 annonces disponibles par catégorie; commande `validated` en retard après 7 jours) sont adaptées au contexte. Faire valider la portée des traductions et des notifications, la méthode de contrôle qualité attendue et les livrables de fin de niveau (notamment la note de recherche et les scripts de base de données).
