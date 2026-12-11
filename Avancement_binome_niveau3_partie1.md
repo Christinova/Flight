@@ -161,7 +161,7 @@ La création d'une commande commence au statut `draft`; le journal enregistre ch
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du commit de jalon : à renseigner après le commit**
+**Adresse du commit de jalon : `3da72c2b87950b2e4471d5e663ae3d1e8b6c7b69`**
 
 **Vérification de démonstration :** le 11/12/2026, parcours exécutés dans Firefox sur une copie temporaire de la base : inscription et vérification par le lien de la boîte locale, demande de réinitialisation et changement de mot de passe, connexion échouée visible dans le journal admin, puis refus 403 du journal pour un compte agent. Initialisation SQL, ajout des comptes de démonstration et promotion admin vérifiés. La base de développement n'a pas été modifiée.
 
