@@ -134,25 +134,31 @@ class ProduitModel
     // Mettre un produit à la corbeille
     public function mettreALaCorbeille(int $id, int $userId): ?string
     {
-        $sql = 'UPDATE produit
-                SET deleted_at = CURRENT_TIMESTAMP
-                WHERE id = ?
-                AND user_id = ?
-                AND deleted_at IS NULL';
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $lecture = $pdo->prepare(
+                'SELECT titre FROM produit WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            );
+            $lecture->execute([$id, $userId]);
+            $titre = $lecture->fetchColumn();
+            if ($titre === false) {
+                $pdo->rollBack();
+                return null;
+            }
 
-        $stmt = Database::pdo()->prepare($sql);
-        $stmt->execute([$id, $userId]);
-
-        if ($stmt->rowCount() === 0) {
-            return null;
+            $pdo->prepare(
+                'UPDATE produit SET deleted_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND user_id = ? AND deleted_at IS NULL'
+            )->execute([$id, $userId]);
+            AuditLogModel::enregistrer($userId, 'produit_supprime_logiquement', 'produit', $id, null, null, $pdo);
+            $pdo->commit();
+            return (string) $titre;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
-
-        $lecture = Database::pdo()->prepare(
-            'SELECT titre FROM produit WHERE id = ? AND user_id = ?'
-        );
-
-        $lecture->execute([$id, $userId]);
-
-        return $lecture->fetchColumn() ?: null;
     }
 }

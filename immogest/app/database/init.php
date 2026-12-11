@@ -110,6 +110,30 @@ CREATE TABLE IF NOT EXISTS journal_actions (
     details    TEXT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+    action      TEXT NOT NULL CHECK (action IN (
+                    'connexion_echouee',
+                    'bien_supprime_logiquement',
+                    'bien_supprime_definitivement',
+                    'bien_restaure',
+                    'produit_supprime_logiquement',
+                    'role_modifie'
+                )),
+    entity_type TEXT NULL CHECK (entity_type IN ('authentification', 'bien', 'produit', 'utilisateur')),
+    entity_id   INTEGER NULL,
+    old_role    TEXT NULL CHECK (old_role IS NULL OR old_role IN ('agent', 'admin')),
+    new_role    TEXT NULL CHECK (new_role IS NULL OR new_role IN ('agent', 'admin')),
+    created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_audit_log_action_created
+ON audit_log(action, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_user_created
+ON audit_log(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created
+ON audit_log(created_at DESC);
 ");
 
 $pdo->exec("
