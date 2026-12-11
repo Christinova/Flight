@@ -4,61 +4,65 @@
 
 <header class="dashboard-entete">
     <div>
-        <p class="produits-surtitre">VOTRE ACTIVITÉ IMMOBILIÈRE</p>
-        <h1>Tableau de bord</h1>
+        <p class="produits-surtitre"><?= e(t('dashboard.activity')) ?></p>
+        <h1><?= e(t('dashboard.title')) ?></h1>
         <p>Suivez les biens et les annonces de location publiés.</p>
     </div>
     <form method="get" action="/tableau-de-bord" class="dashboard-periode">
-        <label for="periode">Période du graphique</label>
+        <label for="periode"><?= e(t('dashboard.period')) ?></label>
         <select id="periode" name="periode">
             <option value="7" <?= $periode === 7 ? 'selected' : '' ?>>7 derniers jours</option>
             <option value="30" <?= $periode === 30 ? 'selected' : '' ?>>30 derniers jours</option>
             <option value="90" <?= $periode === 90 ? 'selected' : '' ?>>90 derniers jours</option>
             <option value="365" <?= $periode === 365 ? 'selected' : '' ?>>12 derniers mois</option>
         </select>
-        <button type="submit" class="bouton">Appliquer</button>
+        <button type="submit" class="bouton"><?= e(t('dashboard.apply')) ?></button>
     </form>
 </header>
 
+<?php if (!$notificationsEnabled): ?>
+    <p class="dashboard-alerte-info" role="status"><?= e(t('dashboard.notifications_off')) ?></p>
+<?php else: ?>
 <section class="dashboard-section dashboard-alertes" aria-labelledby="titre-alertes">
     <div class="dashboard-section-entete">
         <div>
-            <h2 id="titre-alertes">Alertes à traiter</h2>
-            <p>Les seuils sont calculés à partir des annonces disponibles et des commandes en base.</p>
+            <h2 id="titre-alertes"><?= e(t('dashboard.alerts')) ?></h2>
+            <p><?= e(t('dashboard.alerts_intro')) ?></p>
         </div>
     </div>
     <?php if ($alertes['categories_stock_bas'] === 0 && $alertes['commandes_en_retard'] === 0): ?>
         <p class="dashboard-alerte dashboard-alerte-ok" role="status">
             <span aria-hidden="true">✓</span>
-            <span>Aucune catégorie de location en stock bas et aucune commande en retard.</span>
+            <span><?= e(t('dashboard.no_alerts')) ?></span>
         </p>
     <?php else: ?>
         <ul class="dashboard-alerte-liste">
             <?php if ($alertes['categories_stock_bas'] > 0): ?>
                 <li class="dashboard-alerte" role="alert">
                     <span class="dashboard-alerte-icone" aria-hidden="true">⚠</span>
-                    <span><?= (int) $alertes['categories_stock_bas'] ?> catégorie(s) de location ont <?= DashboardModel::SEUIL_STOCK_BAS ?> annonces disponibles ou moins.</span>
-                    <a class="bouton secondaire" href="/produits?stock_bas=1">Voir les annonces des catégories concernées</a>
+                    <span><?= e(t('dashboard.low_stock', ['count' => (int) $alertes['categories_stock_bas'], 'threshold' => DashboardModel::SEUIL_STOCK_BAS])) ?></span>
+                    <a class="bouton secondaire" href="/produits?stock_bas=1"><?= e(t('dashboard.low_stock_link')) ?></a>
                 </li>
             <?php endif; ?>
             <?php if ($alertes['commandes_en_retard'] > 0): ?>
                 <li class="dashboard-alerte" role="alert">
                     <span class="dashboard-alerte-icone" aria-hidden="true">⏰</span>
-                    <span><?= (int) $alertes['commandes_en_retard'] ?> commande(s) validée(s) attend(ent) une livraison depuis <?= DashboardModel::DELAI_COMMANDE_RETARD_JOURS ?> jours ou plus.</span>
-                    <a class="bouton secondaire" href="/commandes?retard=1">Voir les commandes en retard</a>
+                    <span><?= e(t('dashboard.overdue_orders', ['count' => (int) $alertes['commandes_en_retard'], 'days' => DashboardModel::DELAI_COMMANDE_RETARD_JOURS])) ?></span>
+                    <a class="bouton secondaire" href="/commandes?retard=1"><?= e(t('dashboard.overdue_link')) ?></a>
                 </li>
             <?php endif; ?>
         </ul>
     <?php endif; ?>
 </section>
+<?php endif; ?>
 
 <section class="dashboard-section" aria-labelledby="titre-biens">
     <div class="dashboard-section-entete">
         <div>
-            <h2 id="titre-biens">Gestion des biens</h2>
+            <h2 id="titre-biens"><?= e(t('dashboard.properties')) ?></h2>
             <p>Statistiques pour <?= e($porteeBiens) ?>. Le total correspond à la liste des biens sans filtre.</p>
         </div>
-        <a class="bouton secondaire" href="/biens">Voir la liste</a>
+        <a class="bouton secondaire" href="/biens"><?= e(t('dashboard.view_list')) ?></a>
     </div>
 
     <div class="dashboard-cartes">
@@ -93,10 +97,10 @@
 <section class="dashboard-section" aria-labelledby="titre-locations">
     <div class="dashboard-section-entete">
         <div>
-            <h2 id="titre-locations">Annonces de location</h2>
+            <h2 id="titre-locations"><?= e(t('dashboard.rentals')) ?></h2>
             <p>Catalogue public de tous les propriétaires, y compris les annonces indisponibles.</p>
         </div>
-        <a class="bouton secondaire" href="/produits">Voir les annonces disponibles</a>
+        <a class="bouton secondaire" href="/produits"><?= e(t('dashboard.available_listings')) ?></a>
     </div>
 
     <div class="dashboard-cartes">
@@ -126,7 +130,7 @@
 <section class="dashboard-section dashboard-graphique-section" aria-labelledby="titre-graphique">
     <div class="dashboard-section-entete">
         <div>
-            <h2 id="titre-graphique">Annonces créées</h2>
+            <h2 id="titre-graphique"><?= e(t('dashboard.created_listings')) ?></h2>
             <p><?= $periode === 365 ? 'Nombre de biens et d’annonces ajoutés par mois.' : 'Nombre de biens et d’annonces ajoutés par jour.' ?></p>
         </div>
     </div>

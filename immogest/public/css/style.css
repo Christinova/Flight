@@ -112,6 +112,11 @@ button.bouton:disabled { opacity: 0.6; cursor: wait; transform: none; }
 }
 .formulaire { width: 100%; max-width: 480px; padding: 1.5rem; }
 .formulaire-large { max-width: 680px; }
+.preferences-notifications { margin: 0 0 1.2rem; padding: 1rem; border: 1px solid var(--bordure); border-radius: 5px; }
+.preferences-notifications legend { padding: 0 0.35rem; color: var(--encre); font-weight: 700; }
+.preferences-notifications label { display: flex; align-items: center; gap: 0.55rem; color: var(--encre); font-weight: 700; }
+.preferences-notifications input { width: 1.1rem; height: 1.1rem; accent-color: var(--vert); }
+.preferences-notifications p { margin: 0.45rem 0 0; color: var(--discret); font-size: 0.9rem; }
 .champ { min-width: 0; margin-bottom: 1rem; }
 .champ label { display: block; margin-bottom: 0.35rem; color: var(--encre); font-size: 0.94rem; font-weight: 700; }
 .champ input, .champ select {

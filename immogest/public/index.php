@@ -42,6 +42,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !csrfValide()) {
 Flight::path(__DIR__ . '/../app/models');
 Flight::path(__DIR__ . '/../app/controllers');
 Flight::path(__DIR__ . '/../app/middlewares');
+Flight::set('flight.views.path', __DIR__ . '/../app/views');
+if (isset($_SESSION['user']['id'])) {
+    $preferences = (new UserPreferenceModel())->trouver((int) $_SESSION['user']['id']);
+    $_SESSION['locale'] = $preferences['language'];
+    $_SESSION['notifications_enabled'] = (int) $preferences['notifications_enabled'];
+}
 // Les détails techniques restent dans les journaux serveur, jamais dans la réponse publique.
 Flight::set('flight.debug', false);
 Flight::set('flight.log_errors', true);
@@ -128,6 +134,10 @@ Flight::route('GET /profil', [new ProfileController(), 'show'])
 Flight::route('POST /profil', [new ProfileController(), 'updateDetails'])
     ->addMiddleware([new AuthMiddleware()]);
 Flight::route('POST /profil/mot-de-passe', [new ProfileController(), 'changePassword'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /preferences', [new UserPreferenceController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /preferences', [new UserPreferenceController(), 'update'])
     ->addMiddleware([new AuthMiddleware()]);
 
 // ---------- Commandes ----------

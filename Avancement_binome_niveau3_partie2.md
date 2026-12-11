@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | En cours | 11/12/26 |
 | 2 | Alertes du tableau de bord | En cours | 11/12/26 |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | En cours | 11/12/26 |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -102,15 +102,15 @@ La liste liée à cette alerte filtre les annonces disponibles des catégories r
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table `user_preferences` ajoutée au schéma | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Choix de la langue (français et anglais pour la navigation, les préférences et les principaux libellés du tableau de bord) | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Activation et désactivation des notifications d'alerte du tableau de bord | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Préférences enregistrées côté serveur | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/26 | ETU003992 (persistance SQLite vérifiée, parcours navigateur à valider par le binôme) |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les libellés sont regroupés dans deux fichiers PHP (`app/lang/fr.php` et `app/lang/en.php`) sous forme de tableaux associatifs indexés par des clés stables. Cette organisation garde les textes dans le code source, facilite leur relecture et évite de dupliquer les traductions dans les vues. Seuls le code de langue et l'option de notifications sont enregistrés par utilisateur dans `user_preferences`.
 
 ---
 
@@ -177,6 +177,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Assistant IA | Vérifier la corbeille/restauration existante et réserver l'effacement définitif à l'administrateur | Scénario CLI sur copie temporaire : liste corbeille, restauration, suppression définitive et journaux; référence d'une commande contrôlée; middleware non-admin testé; `php -l` et `git diff --check`; parcours navigateur à valider | Le binôme doit vérifier le parcours dans le navigateur et valider la règle des données liées et l'absence de purge automatique |
 | 2 | Assistant IA | Ajouter au tableau de bord les alertes de catégories de location à faible disponibilité et de commandes validées en retard | Scénario CLI sur copie temporaire : annonces sous et au-dessus du seuil, filtre des annonces, commande validée ancienne incluse et commandes brouillon/livrée exclues; `php -l` et `git diff --check`; rendu navigateur à valider | Le binôme doit valider le seuil de 3 annonces par catégorie et le délai de 7 jours; les alertes utilisent la date de création faute de date d'échéance dans le schéma actuel |
+| 3 | Assistant IA | Ajouter les préférences de langue et de notifications, stockées par utilisateur | Migration sur copie temporaire; test du modèle avec relecture par une nouvelle instance, langues autorisées, notifications activées/désactivées; syntaxe PHP et `git diff --check`; parcours navigateur à valider | Le binôme doit relire les traductions, vérifier le changement de langue et la persistance après reconnexion dans un autre navigateur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

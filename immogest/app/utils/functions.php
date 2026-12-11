@@ -11,6 +11,27 @@ function currentRole(): ?string
     return $_SESSION['user']['role'] ?? null;
 }
 
+function langueCourante(): string
+{
+    $language = $_SESSION['locale'] ?? 'fr';
+    return in_array($language, ['fr', 'en'], true) ? $language : 'fr';
+}
+
+function t(string $cle, array $variables = []): string
+{
+    static $dictionnaires = [];
+    $language = langueCourante();
+    if (!isset($dictionnaires[$language])) {
+        $dictionnaires[$language] = require __DIR__ . '/../lang/' . $language . '.php';
+    }
+
+    $texte = $dictionnaires[$language][$cle] ?? $cle;
+    foreach ($variables as $nom => $valeur) {
+        $texte = str_replace('{' . $nom . '}', (string) $valeur, $texte);
+    }
+    return $texte;
+}
+
 // Message affiché une seule fois à la prochaine page ('succes' ou 'erreur')
 function flash(string $type, string $message): void
 {

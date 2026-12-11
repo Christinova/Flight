@@ -79,11 +79,12 @@ class DashboardController
         }
 
         render('tableau_de_bord', [
-            'titre' => 'Tableau de bord',
+            'titre' => t('dashboard.title'),
             'periode' => $periode,
             'biens' => $biens,
             'locations' => $locations,
             'alertes' => $alertes,
+            'notificationsEnabled' => (int) ($_SESSION['notifications_enabled'] ?? 1) === 1,
             'points' => $points,
             'porteeBiens' => $userId === null ? 'tous les agents' : 'vos biens',
         ]);
