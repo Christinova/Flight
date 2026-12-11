@@ -132,6 +132,8 @@ CREATE INDEX IF NOT EXISTS idx_audit_log_action_created
 ON audit_log(action, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_log_user_created
 ON audit_log(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created
+ON audit_log(created_at DESC);
 ");
 
 $pdo->exec("

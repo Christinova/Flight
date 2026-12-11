@@ -81,26 +81,31 @@ class AuthController
         $password = $_POST['mot_de_passe'] ?? null;
 
         if (!is_string($email) || !is_string($password)) {
-            setFlash('danger', 'Adresse e-mail ou mot de passe incorrect.');
+            flash('erreur', 'Adresse e-mail ou mot de passe incorrect.');
             Flight::redirect('/connexion', 303);
             return;
         }
 
         $email = strtolower(trim($email));
+        $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? null, FILTER_VALIDATE_IP);
+        if ($ip === false) {
+            throw new RuntimeException('Adresse IP cliente indisponible.');
+        }
 
-        if (TentativeModel::compterEchecsRecents($email) >= 5) {
-            setFlash('danger', 'Trop de tentatives. Réessayez dans 15 minutes.');
+        $tentatives = new TentativeModel();
+        if ($tentatives->tropDEchecs($email, $ip)) {
+            flash('erreur', 'Trop de tentatives. Réessayez dans 15 minutes.');
             Flight::redirect('/connexion', 303);
             return;
         }
 
-        $user = UserModel::findByEmail($email);
+        $user = (new UserModel())->findByEmail($email);
         if (
             $user !== null
             && (int) $user['actif'] === 1
             && password_verify($password, $user['mot_de_passe'])
         ) {
-            TentativeModel::effacerEchecs($email);
+            $tentatives->effacer($email, $ip);
 
             if (!session_regenerate_id(true)) {
                 throw new RuntimeException('Impossible de renouveler la session.');
@@ -108,23 +113,18 @@ class AuthController
 
             unset($user['mot_de_passe']);
             $_SESSION['user'] = $user;
-            setFlash('success', 'Connexion réussie.');
+            flash('succes', 'Connexion réussie.');
             Flight::redirect('/', 303);
             return;
         }
 
-        $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? null, FILTER_VALIDATE_IP);
-        if ($ip === false) {
-            throw new RuntimeException('Adresse IP cliente indisponible.');
-        }
-
-        TentativeModel::enregistrerEchec($email, $ip);
+        $tentatives->enregistrerEchec($email, $ip);
         AuditLogModel::enregistrer(
             $user !== null ? (int) $user['id'] : null,
             'connexion_echouee',
             'authentification'
         );
-        setFlash('danger', 'Adresse e-mail ou mot de passe incorrect.');
+        flash('erreur', 'Adresse e-mail ou mot de passe incorrect.');
         Flight::redirect('/connexion', 303);
     }
 
