@@ -95,6 +95,29 @@ CREATE INDEX IF NOT EXISTS idx_historique_bien
 ON historique_statuts(bien_id);
 ");
 
+$pdo->exec("
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at    TEXT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_user_created
+ON password_reset_tokens(user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS password_reset_requests (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ip           TEXT NOT NULL,
+    requested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_requests_ip_date
+ON password_reset_requests(ip, requested_at);
+");
+
 $types = ['Appartement', 'Maison', 'Terrain', 'Local commercial'];
 
 $stmt = $pdo->prepare('INSERT OR IGNORE INTO types_bien (nom) VALUES (?)');

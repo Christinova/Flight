@@ -25,5 +25,6 @@ $classe = fn(string $cle): string => isset($erreurs[$cle]) ? 'champ champ-erreur
     </div>
 
     <button type="submit" class="bouton">Se connecter</button>
+    <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
     <a href="/inscription">Pas encore de compte ?</a>
 </form>

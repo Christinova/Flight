@@ -1,6 +1,11 @@
 <?php
 
-require __DIR__ . '/../models/Database.php';
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/../models/Database.php';
 
 $pdo = Database::pdo();
 
@@ -39,3 +44,6 @@ foreach ($proprietaires as $proprietaire) {
 }
 
 echo "Les propriétaires ont été ajoutés avec succès.\n";
+
+// Ajouter aussi une annonce de démonstration à chacun des propriétaires seedés.
+require __DIR__ . '/seed_produits.php';

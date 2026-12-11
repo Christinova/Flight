@@ -15,6 +15,7 @@
                 <li><a href="/connexion">Connexion</a></li>
                 <li><a href="/inscription">Inscription</a></li>
             <?php else: ?>
+                <li><a href="/tableau-de-bord">Tableau de bord</a></li>
                 <li><a href="/produits">Location</a></li>
                 <li><a href="/profil">Profil</a></li>
                 <li><a href="/biens">Gestion bien</a></li>

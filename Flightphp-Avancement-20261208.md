@@ -42,7 +42,7 @@ En cous
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | En cours | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | En cours | 11/12/26 |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -155,20 +155,33 @@ On a créer 2 tables
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Biens ajoutés aujourd'hui | [x] | 11/12/26 | ETU1 |
+| Chiffre d'affaires encaissé | [ ] | — | — |
+| Valeur affichée des biens disponibles (indicateur distinct du chiffre d'affaires) | [x] | 11/12/26 | ETU1 |
+| Biens réservés et annonces de location réservées/louées | [x] | 11/12/26 | ETU1 |
+| Choix de la période (7, 30, 90 jours ou 12 mois) | [x] | 11/12/26 | ETU1 |
+| Graphique des annonces créées par jour ou par mois | [x] | 11/12/26 | ETU1 |
+| Totaux comparés aux listes non filtrées | [x] | 11/12/26 | ETU1 |
 
-**Type de graphique choisi et justification :** …
+**Adaptation au projet :** aucune table de commande, contrat ou paiement n'existe encore. Le tableau de bord affiche donc les annonces et les biens gérés. Les loyers/prix demandés sont identifiés comme valeurs affichées, jamais comme revenus encaissés. Le chiffre d'affaires restera à faire quand les transactions seront enregistrées.
+
+**Type de graphique choisi et justification :** histogramme à deux séries (biens et locations), groupé par jour pour 7/30/90 jours et par mois sur 12 mois; cela distingue les deux listes et montre leur évolution.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT
+    COUNT(*) AS total_biens_actifs,
+    SUM(CASE WHEN statut = 'disponible' THEN 1 ELSE 0 END) AS disponibles,
+    SUM(CASE WHEN statut = 'reserve' THEN 1 ELSE 0 END) AS reserves,
+    SUM(CASE WHEN statut = 'vendu' THEN 1 ELSE 0 END) AS vendus,
+    COALESCE(SUM(CASE WHEN statut = 'disponible' THEN prix ELSE 0 END), 0)
+        AS valeur_affichee_disponible
+FROM biens
+WHERE deleted_at IS NULL;
 ```
+
+Pour un compte non administrateur, le tableau de bord ajoute `AND user_id = ?`, comme la liste « Mes biens ». Pour le catalogue Location, le total des annonces disponibles utilise les mêmes conditions que `/produits` : `deleted_at IS NULL` et `statut = 'disponible'`.
 
 ---
 
@@ -241,6 +254,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 4 | Assistant IA | Compléter les validations, erreurs par champ, conservation des saisies et protection contre le double envoi | Vérification de syntaxe PHP avec `php -l`; les parcours de formulaire restent à tester manuellement par le binôme | Contrôleurs et vues ajustés; le binôme doit relire, tester les cas valides/invalides et expliquer les règles avant la remise |
+| 6 | Assistant IA | Créer un tableau de bord adapté aux données immobilières présentes | Vérification de syntaxe PHP et comparaison des agrégats aux requêtes des listes; parcours navigateur à vérifier par le binôme | Le tableau de bord affiche les biens et annonces; le vrai chiffre d'affaires attend l'enregistrement des ventes, contrats ou paiements |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

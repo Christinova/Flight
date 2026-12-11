@@ -190,6 +190,119 @@ button.bouton:disabled { opacity: 0.6; cursor: wait; transform: none; }
 @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* Tableau de bord immobilier */
+.dashboard-entete {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+}
+.dashboard-entete h1 { margin-bottom: 0.45rem; }
+.dashboard-entete p { margin: 0; }
+.dashboard-periode {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.6rem;
+        padding: 1rem;
+        background: var(--surface);
+        border: 1px solid var(--bordure);
+        border-radius: 7px;
+        box-shadow: var(--ombre);
+}
+.dashboard-periode label { flex-basis: 100%; color: var(--encre); font-weight: 700; }
+.dashboard-periode select {
+        min-height: 42px;
+        padding: 0.55rem 0.7rem;
+        border: 1px solid #bdcec7;
+        border-radius: 4px;
+        background: #fbfdfc;
+        font: inherit;
+}
+.dashboard-section { margin: 2.2rem 0; }
+.dashboard-section h2 { margin: 0 0 0.35rem; font-size: 1.35rem; }
+.dashboard-section-entete {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+}
+.dashboard-section-entete p { margin: 0; color: var(--discret); }
+.dashboard-cartes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 1rem;
+}
+.dashboard-carte {
+        display: flex;
+        min-height: 142px;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 1.2rem;
+        background: var(--surface);
+        border: 1px solid var(--bordure);
+        border-top: 4px solid var(--vert);
+        border-radius: 7px;
+        box-shadow: var(--ombre);
+}
+.dashboard-carte-large { grid-column: span 2; border-top-color: #bd7046; }
+.dashboard-libelle { color: var(--discret); font-size: 0.9rem; font-weight: 700; }
+.dashboard-carte strong { color: var(--encre); font-family: Georgia, serif; font-size: 1.8rem; line-height: 1.2; }
+.dashboard-carte > span:last-child { color: var(--discret); font-size: 0.85rem; }
+.dashboard-graphique-section {
+        padding: 1.5rem;
+        background: var(--surface);
+        border: 1px solid var(--bordure);
+        border-radius: 7px;
+        box-shadow: var(--ombre);
+}
+.dashboard-legende { display: flex; gap: 1.2rem; margin: 1rem 0 0.5rem; color: var(--texte); font-size: 0.9rem; }
+.dashboard-legende span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.dashboard-pastille { width: 0.8rem; height: 0.8rem; border-radius: 2px; }
+.dashboard-pastille-biens, .dashboard-barre-biens { background: var(--vert); }
+.dashboard-pastille-locations, .dashboard-barre-locations { background: #d98755; }
+.dashboard-graphique-defilant { overflow-x: auto; padding: 0.5rem 0 0.8rem; }
+.dashboard-graphique {
+        display: flex;
+        min-width: max-content;
+        min-height: 220px;
+        align-items: stretch;
+        gap: 0.2rem;
+        padding: 0 0.2rem;
+        border-bottom: 1px solid var(--bordure);
+}
+.dashboard-graphique-colonne {
+        display: flex;
+        width: 2.3rem;
+        flex: 0 0 2.3rem;
+        flex-direction: column;
+        justify-content: flex-end;
+        text-align: center;
+}
+.dashboard-barres {
+        display: flex;
+        height: 185px;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 2px;
+        border-bottom: 1px solid #e4ebe7;
+        background: repeating-linear-gradient(to top, transparent 0, transparent 45px, #edf2ef 46px, transparent 47px);
+}
+.dashboard-barre { display: block; width: 0.65rem; min-height: 0; border-radius: 3px 3px 0 0; }
+.dashboard-etiquette-date { padding-top: 0.4rem; color: var(--discret); font-size: 0.72rem; }
+@media (max-width: 560px) {
+        .dashboard-carte-large { grid-column: span 1; }
+        .dashboard-graphique-section { padding: 1rem; }
+        .dashboard-periode { width: 100%; }
+        .dashboard-periode select { flex: 1; }
+}
 /* ==================================
    PLATEFORME DE LOCATION - PRODUITS
 ================================== */

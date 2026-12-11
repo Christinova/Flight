@@ -53,6 +53,10 @@ Flight::route('GET /inscription',  [new AuthController(), 'showRegister']);
 Flight::route('POST /inscription', [new AuthController(), 'register']);
 Flight::route('GET /connexion',    [new AuthController(), 'showLogin']);
 Flight::route('POST /connexion',   [new AuthController(), 'login']);
+Flight::route('GET /mot-de-passe-oublie', [new AuthController(), 'showForgotPassword']);
+Flight::route('POST /mot-de-passe-oublie', [new AuthController(), 'requestPasswordReset']);
+Flight::route('GET /mot-de-passe/reinitialiser', [new AuthController(), 'showResetPassword']);
+Flight::route('POST /mot-de-passe/reinitialiser', [new AuthController(), 'resetPassword']);
 Flight::route('GET /deconnexion',  [new AuthController(), 'logout']);
 
 // ---------- Pages réservées aux personnes connectées ----------
@@ -95,12 +99,8 @@ Flight::route('GET /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppres
 Flight::route('POST /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppressionController(), 'supprimerDefinitif'])
     ->addMiddleware([new AuthMiddleware()]);
 
-Flight::route('GET /tableau-de-bord', function () {
-    render('bientot', [
-        'titre'   => 'Tableau de bord',
-        'message' => 'Le tableau de bord sera créé à l\'étape 10.',
-    ]);
-})->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /tableau-de-bord', [new DashboardController(), 'index'])
+    ->addMiddleware([new AuthMiddleware()]);
 
 Flight::route('GET /profil', function () {
     render('bientot', [
