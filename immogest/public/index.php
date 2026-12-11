@@ -102,12 +102,12 @@ Flight::route('POST /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppre
 Flight::route('GET /tableau-de-bord', [new DashboardController(), 'index'])
     ->addMiddleware([new AuthMiddleware()]);
 
-Flight::route('GET /profil', function () {
-    render('bientot', [
-        'titre'   => 'Profil',
-        'message' => 'Le profil sera créé à l\'étape 11.',
-    ]);
-})->addMiddleware([new AuthMiddleware()]);
+Flight::route('GET /profil', [new ProfileController(), 'show'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /profil', [new ProfileController(), 'updateDetails'])
+    ->addMiddleware([new AuthMiddleware()]);
+Flight::route('POST /profil/mot-de-passe', [new ProfileController(), 'changePassword'])
+    ->addMiddleware([new AuthMiddleware()]);
 
 // ---------- Pages réservées aux admins (connecté ET admin) ----------
 

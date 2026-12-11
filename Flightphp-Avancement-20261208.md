@@ -43,7 +43,7 @@ En cous
 | 4 | Formulaires complets | En cours | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | En cours | 11/12/26 |
-| 7 | Profil et paramètres | À faire | … |
+| 7 | Profil et paramètres | Terminé | 11/12/26 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -187,12 +187,12 @@ Pour un compte non administrateur, le tableau de bord ajoute `AND user_id = ?`, 
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** POST de profil contenant `role=admin` avec un compte `agent` : le nom et l'e-mail sont modifiés, le rôle reste `agent`. Le même champ ajouté au POST de changement de mot de passe ne modifie pas le rôle. Vérification par CLI avec un compte temporaire. La modification d'e-mail est immédiate; la confirmation de la nouvelle adresse avant remplacement reste à traiter à l'étape 2 du niveau 3, partie 1.
 
 ---
 
@@ -255,6 +255,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 4 | Assistant IA | Compléter les validations, erreurs par champ, conservation des saisies et protection contre le double envoi | Vérification de syntaxe PHP avec `php -l`; les parcours de formulaire restent à tester manuellement par le binôme | Contrôleurs et vues ajustés; le binôme doit relire, tester les cas valides/invalides et expliquer les règles avant la remise |
 | 6 | Assistant IA | Créer un tableau de bord adapté aux données immobilières présentes | Vérification de syntaxe PHP et comparaison des agrégats aux requêtes des listes; parcours navigateur à vérifier par le binôme | Le tableau de bord affiche les biens et annonces; le vrai chiffre d'affaires attend l'enregistrement des ventes, contrats ou paiements |
+| 7 | Assistant IA | Ajouter la modification des coordonnées et du mot de passe sur le profil | Vérification de syntaxe PHP; test CLI des deux formulaires avec `role=admin` ajouté artificiellement, le rôle est resté inchangé | Le binôme doit relire les requêtes à liste blanche et confirmer le fonctionnement dans le navigateur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
