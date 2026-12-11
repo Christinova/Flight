@@ -115,10 +115,10 @@ Flight::route('POST /biens/@id:[0-9]+/restaurer', [new BienSuppressionController
     ->addMiddleware([new AuthMiddleware()]);
 
 Flight::route('GET /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppressionController(), 'confirmerDefinitif'])
-    ->addMiddleware([new AuthMiddleware()]);
+    ->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
 
 Flight::route('POST /biens/@id:[0-9]+/supprimer-definitivement', [new BienSuppressionController(), 'supprimerDefinitif'])
-    ->addMiddleware([new AuthMiddleware()]);
+    ->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
 
 Flight::route('GET /tableau-de-bord', [new DashboardController(), 'index'])
     ->addMiddleware([new AuthMiddleware()]);

@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | En cours | 11/12/26 |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (biens dont `deleted_at` est rempli) | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Restauration d'un bien | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/26 | ETU003992 (correction d'accès assistée IA, à valider par ETU004080) |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par ETU004080) |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/26 | ETU003992 (règle proposée assistée IA, à valider par le binôme) |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Proposition à valider par le binôme : restaurer un bien remet uniquement son `deleted_at` à `NULL`; les commandes et leurs lignes restent inchangées, car elles n'ont pas été supprimées. La suppression définitive est refusée lorsqu'une ligne de commande référence le bien, afin de préserver l'historique. L'historique des statuts du bien est supprimé avec le bien lors d'un effacement définitif.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Proposition à valider par le binôme : non, pas de purge automatique, car elle rendrait la récupération impossible sans prévenir le propriétaire. La suppression définitive reste une action manuelle et irréversible, disponible uniquement à l'administrateur.
 
 ---
 
@@ -165,7 +165,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Assistant IA | Vérifier la corbeille/restauration existante et réserver l'effacement définitif à l'administrateur | Scénario CLI sur copie temporaire : liste corbeille, restauration, suppression définitive et journaux; référence d'une commande contrôlée; middleware non-admin testé; `php -l` et `git diff --check`; parcours navigateur à valider | Le binôme doit vérifier le parcours dans le navigateur et valider la règle des données liées et l'absence de purge automatique |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

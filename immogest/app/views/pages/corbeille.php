@@ -43,7 +43,9 @@ $dateFr = function (?string $d): string {
                             <?= csrfField() ?>
                             <button type="submit" class="bouton petit">Restaurer</button>
                         </form>
+                        <?php if (currentRole() === 'admin'): ?>
                         <a href="/biens/<?= (int) $b['id'] ?>/supprimer-definitivement">Supprimer définitivement</a>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
