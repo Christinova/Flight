@@ -24,6 +24,7 @@
                     <a href="/corbeille">Corbeille</a>
                     <?php if (($_SESSION['user']['role'] ?? '') === 'admin'): ?>
                         <a href="/utilisateurs">Utilisateurs</a>
+                        <a href="/admin/journal">Journal</a>
                     <?php endif; ?>
                 <?php endif; ?>
                 <form action="/deconnexion" method="post">

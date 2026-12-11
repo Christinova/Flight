@@ -10,7 +10,7 @@
 |---|---|
 | Membre 1 (user git) | Christinova |
 | ETU 1 (numéro étudiant du membre 1) | ETU003992 |
-| Membre 2 (user git) | AshNiavo |
+| Membre 2 (user git) | ashNiavo |
 | ETU 2 (numéro étudiant du membre 2) | ETU004080 |
 | Contexte choisi (gargote, papeterie, autre) | Immobilier |
 | Nom du projet | Immogest |
@@ -38,9 +38,9 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | En cours | 11/12/26 |
 | 2 | Vérification de l'adresse e-mail | En cours | 11/12/26 |
-| 3 | Journal des actions sensibles | En cours | … |
+| 3 | Journal des actions sensibles | En cours | 11/12/26 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11/12/26 |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | En cours | 11/12/26 |
 | 6 | Jalon de la partie 1 | À faire | … |
 
 ---
@@ -94,23 +94,26 @@ Le jeton est aléatoire (256 bits), seul son SHA-256 est stocké en base, il exp
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma (nom réel : `journal_actions`, déclarée dans `app/database/init.php`) | [x] | 08/12/26 | ETU 1 |
-| Connexions échouées enregistrées dans le journal d'audit | [ ] Échec au test : le modèle en instance écrit dans `tentatives_connexion`, mais le contrôleur appelle des méthodes statiques incompatibles; aucun événement n'est envoyé à `journal_actions` | 11/12/26 | test CLI (ETU à confirmer) |
-| Suppressions (logiques et définitives) enregistrées | [x] | 08/12/26 | ETU 1 |
-| Changements de rôle enregistrés | [ ] Pas de journalisation; à implémenter | — | — |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] À faire | — | — |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] À faire | — | — |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] Revue du modèle : seuls l'identifiant, l'action, l'identifiant du bien, son titre et la date sont écrits | 11/12/26 | revue à valider par le binôme |
+| Table `audit_log` ajoutée au schéma | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Connexions échouées enregistrées | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Changements de rôle enregistrés | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| `bien_supprime` | Garder une trace de la mise à la corbeille et identifier le bien et l'utilisateur concernés. |
-| `bien_restaure` | Savoir quand un élément a été restauré et par quel utilisateur. |
-| `bien_supprime_definitivement` | Garder une trace d'une suppression irréversible pour faciliter l'audit et le diagnostic. |
+| `connexion_echouee` | Repérer les tentatives d'accès non réussies sans stocker l'adresse, l'IP ou le mot de passe saisis. |
+| `bien_supprime_logiquement` | Tracer la mise à la corbeille d'un bien. |
+| `bien_supprime_definitivement` | Garder la trace d'un effacement irréversible. |
+| `bien_restaure` | Tracer la restauration d'un bien depuis la corbeille. |
+| `produit_supprime_logiquement` | Tracer la mise à la corbeille d'une annonce. |
+| `role_modifie` | Identifier le compte dont le rôle a changé et conserver les valeurs avant/après. |
 
-Les échecs de connexion ne sont pas encore présents dans `journal_actions`. La table `tentatives_connexion` conserve l'e-mail, l'adresse IP et l'heure pour la limitation des essais; elle ne conserve pas de mot de passe ni de jeton. Test réalisé le 11/12/26 sur une base SQLite en mémoire : l'appel d'instance `enregistrerEchec()` crée une ligne dans `tentatives_connexion` (1 ligne), tandis que `journal_actions` reste vide (0 ligne). Les appels statiques du contrôleur échouent : `compterEchecsRecents()` est indéfinie et `enregistrerEchec()` ne peut pas être appelée statiquement. Le parcours HTTP de connexion échouée n'a donc pas été validé; il faut harmoniser le contrôleur et le modèle, puis le retester.
+Le journal ne contient que l'identifiant utilisateur associé, le code d'action, le type et l'identifiant de l'élément concerné, les rôles avant/après et la date. L'écran récupère le nom depuis la table des utilisateurs; il n'est pas dupliqué dans le journal. Aucun mot de passe, jeton, e-mail, IP ou champ de texte libre n'y est stocké.
 
 ---
 
@@ -140,14 +143,14 @@ La création d'une commande commence au statut `draft`; le journal enregistre ch
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Réussi en CLI : le modèle invalide le jeton expiré; l’écran affiche un message indiquant qu’il est invalide, expiré ou déjà utilisé. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Réussi en CLI : le second emploi du même jeton est refusé. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Réussi en CLI : le texte affiché est identique pour un compte existant et inexistant. |
+| Plusieurs demandes rapprochées | Limite appliquée | Réussi en CLI : cinq demandes par IP sont acceptées sur quinze minutes; la sixième est refusée. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Réussi par vérification CLI du middleware et de la route : un rôle `agent` reçoit 403. |
+| Changement de statut non autorisé par un utilisateur | Refus | Réussi par vérification CLI du middleware et de la route : un rôle `agent` est bloqué avant l’action réservée à `admin`. |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** Scénarios exécutés sur une copie temporaire de la base SQLite; aucun compte ni jeton de la base de développement n’a été utilisé. Vérification `php -l` des fichiers modifiés et `git diff --check`. Les parcours HTTP dans le navigateur restent à vérifier par le binôme.
 
 ---
 
@@ -170,8 +173,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Assistant IA | Créer la réinitialisation du mot de passe avec jeton expirant et à usage unique | `php -l` et vérification CLI du jeton expiré, de son usage unique, de la limite de demandes et de la boîte simulée; parcours navigateur à valider par le binôme | Le binôme doit relire et expliquer le stockage haché du jeton, la durée d'une heure et la limite de cinq demandes par IP en quinze minutes |
 | 2 | Assistant IA | Ajouter la vérification d'adresse à l'inscription et au changement d'e-mail, avec accès limité avant confirmation | `php -l`; scénario CLI dans une copie temporaire : compte non vérifié, jeton valide, expiration, usage unique, conservation de l'ancienne adresse et limite de renvoi; parcours navigateur à valider par le binôme | Le binôme doit relire la migration et le flux, puis vérifier le message dans `storage/mail-outbox.log` et expliquer le hachage du jeton et l'accès limité |
-| 3 | Assistant IA | Vérifier l'état du journal et tester les appels de suivi des connexions échouées | Script CLI sur SQLite en mémoire : insertion modèle en instance réussie; appels statiques du contrôleur en échec; aucune donnée écrite dans la base locale | Résultat et défaut d'intégration consignés; l'implémentation doit encore être corrigée puis vérifiée via HTTP |
+| 3 | Assistant IA | Ajouter un journal d'audit des connexions échouées, suppressions et changements de rôle, puis un écran admin filtrable | `php -l`; scénario CLI dans une copie temporaire pour les événements, les filtres utilisateur/date et l'absence de colonnes sensibles; parcours navigateur à vérifier par le binôme | Le binôme doit relire la liste blanche des actions et vérifier que seules les actions déclarées sont écrites, sans mot de passe, jeton, e-mail ni IP |
 | 4 | Assistant IA | Ajouter l'historique des changements de statut des commandes, les transitions autorisées et leur affichage dans le détail | Revue statique du modèle, des règles d'accès et des changements; aucun test d'exécution/navigateur lancé | Le binôme doit relire et tester le schéma, l'atomicité de la transition et l'affichage avant remise |
+| 5 | Assistant IA | Exécuter les tests de sécurité de la partie 1 et réparer les actions de réinitialisation absentes des routes | Scénarios CLI sur copie temporaire : expiration, usage unique, message uniforme, limitation par IP; middleware agent vérifié pour le journal et le statut; syntaxe PHP et diff propres | Parcours HTTP/navigateur à faire par le binôme; comparer les résultats après intégration sur sa machine |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

@@ -156,6 +156,9 @@ Flight::route('GET /utilisateurs', function () {
     ]);
 })->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
 
+Flight::route('GET /admin/journal', [new AuditLogController(), 'index'])
+    ->addMiddleware([new AuthMiddleware(), new RoleMiddleware('admin')]);
+
 // ---------- Page 404 ----------
 
 Flight::map('notFound', function () {

@@ -245,6 +245,7 @@ class BienModel
             )->execute([$id, $userId]);
 
             JournalModel::noter($userId, 'bien_supprime', $id, $titre);
+            AuditLogModel::enregistrer($userId, 'bien_supprime_logiquement', 'bien', $id, null, null, $pdo);
             return $titre;
         });
     }
@@ -267,6 +268,7 @@ class BienModel
             )->execute([$id, $userId]);
 
             JournalModel::noter($userId, 'bien_restaure', $id, $titre);
+            AuditLogModel::enregistrer($userId, 'bien_restaure', 'bien', $id, null, null, $pdo);
             return $titre;
         });
     }
@@ -297,6 +299,7 @@ class BienModel
             )->execute([$id, $userId]);
 
             JournalModel::noter($userId, 'bien_supprime_definitivement', $id, $titre);
+            AuditLogModel::enregistrer($userId, 'bien_supprime_definitivement', 'bien', $id, null, null, $pdo);
             return $titre;
         });
     }
