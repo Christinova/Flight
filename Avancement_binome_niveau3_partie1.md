@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | En cours | 11/12/26 |
 | 2 | Vérification de l'adresse e-mail | En cours | 11/12/26 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | En cours | 11/12/26 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -94,19 +94,26 @@ Le jeton est aléatoire (256 bits), seul son SHA-256 est stocké en base, il exp
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `audit_log` ajoutée au schéma | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Connexions échouées enregistrées | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Changements de rôle enregistrés | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/26 | ETU003992 (prototype assisté IA, à valider par le binôme) |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `connexion_echouee` | Repérer les tentatives d'accès non réussies sans stocker l'adresse, l'IP ou le mot de passe saisis. |
+| `bien_supprime_logiquement` | Tracer la mise à la corbeille d'un bien. |
+| `bien_supprime_definitivement` | Garder la trace d'un effacement irréversible. |
+| `bien_restaure` | Tracer la restauration d'un bien depuis la corbeille. |
+| `produit_supprime_logiquement` | Tracer la mise à la corbeille d'une annonce. |
+| `role_modifie` | Identifier le compte dont le rôle a changé et conserver les valeurs avant/après. |
+
+Le journal ne contient que l'identifiant utilisateur associé, le code d'action, le type et l'identifiant de l'élément concerné, les rôles avant/après et la date. L'écran récupère le nom depuis la table des utilisateurs; il n'est pas dupliqué dans le journal. Aucun mot de passe, jeton, e-mail, IP ou champ de texte libre n'y est stocké.
 
 ---
 
@@ -161,6 +168,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | 1 | Assistant IA | Créer la réinitialisation du mot de passe avec jeton expirant et à usage unique | `php -l` et vérification CLI du jeton expiré, de son usage unique, de la limite de demandes et de la boîte simulée; parcours navigateur à valider par le binôme | Le binôme doit relire et expliquer le stockage haché du jeton, la durée d'une heure et la limite de cinq demandes par IP en quinze minutes |
 | 2 | Assistant IA | Ajouter la vérification d'adresse à l'inscription et au changement d'e-mail, avec accès limité avant confirmation | `php -l`; scénario CLI dans une copie temporaire : compte non vérifié, jeton valide, expiration, usage unique, conservation de l'ancienne adresse et limite de renvoi; parcours navigateur à valider par le binôme | Le binôme doit relire la migration et le flux, puis vérifier le message dans `storage/mail-outbox.log` et expliquer le hachage du jeton et l'accès limité |
+| 3 | Assistant IA | Ajouter un journal d'audit des connexions échouées, suppressions et changements de rôle, puis un écran admin filtrable | `php -l`; scénario CLI dans une copie temporaire pour les événements, les filtres utilisateur/date et l'absence de colonnes sensibles; parcours navigateur à vérifier par le binôme | Le binôme doit relire la liste blanche des actions et vérifier que seules les actions déclarées sont écrites, sans mot de passe, jeton, e-mail ni IP |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

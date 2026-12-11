@@ -119,6 +119,11 @@ class AuthController
         }
 
         TentativeModel::enregistrerEchec($email, $ip);
+        AuditLogModel::enregistrer(
+            $user !== null ? (int) $user['id'] : null,
+            'connexion_echouee',
+            'authentification'
+        );
         setFlash('danger', 'Adresse e-mail ou mot de passe incorrect.');
         Flight::redirect('/connexion', 303);
     }
