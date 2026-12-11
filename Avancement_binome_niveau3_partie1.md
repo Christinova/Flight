@@ -40,7 +40,7 @@
 | 2 | Vérification de l'adresse e-mail | En cours | 11/12/26 |
 | 3 | Journal des actions sensibles | En cours | 11/12/26 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | En cours | 11/12/26 |
 | 6 | Jalon de la partie 1 | À faire | … |
 
 ---
@@ -138,14 +138,14 @@ Le journal ne contient que l'identifiant utilisateur associé, le code d'action,
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Réussi en CLI : le modèle invalide le jeton expiré; l’écran affiche un message indiquant qu’il est invalide, expiré ou déjà utilisé. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Réussi en CLI : le second emploi du même jeton est refusé. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Réussi en CLI : le texte affiché est identique pour un compte existant et inexistant. |
+| Plusieurs demandes rapprochées | Limite appliquée | Réussi en CLI : cinq demandes par IP sont acceptées sur quinze minutes; la sixième est refusée. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Réussi par vérification CLI du middleware et de la route : un rôle `agent` reçoit 403. |
+| Changement de statut non autorisé par un utilisateur | Refus | Réussi par vérification CLI du middleware et de la route : un rôle `agent` est bloqué avant l’action réservée à `admin`. |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** Scénarios exécutés sur une copie temporaire de la base SQLite; aucun compte ni jeton de la base de développement n’a été utilisé. Vérification `php -l` des fichiers modifiés et `git diff --check`. Les parcours HTTP dans le navigateur restent à vérifier par le binôme.
 
 ---
 
@@ -169,6 +169,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | Assistant IA | Créer la réinitialisation du mot de passe avec jeton expirant et à usage unique | `php -l` et vérification CLI du jeton expiré, de son usage unique, de la limite de demandes et de la boîte simulée; parcours navigateur à valider par le binôme | Le binôme doit relire et expliquer le stockage haché du jeton, la durée d'une heure et la limite de cinq demandes par IP en quinze minutes |
 | 2 | Assistant IA | Ajouter la vérification d'adresse à l'inscription et au changement d'e-mail, avec accès limité avant confirmation | `php -l`; scénario CLI dans une copie temporaire : compte non vérifié, jeton valide, expiration, usage unique, conservation de l'ancienne adresse et limite de renvoi; parcours navigateur à valider par le binôme | Le binôme doit relire la migration et le flux, puis vérifier le message dans `storage/mail-outbox.log` et expliquer le hachage du jeton et l'accès limité |
 | 3 | Assistant IA | Ajouter un journal d'audit des connexions échouées, suppressions et changements de rôle, puis un écran admin filtrable | `php -l`; scénario CLI dans une copie temporaire pour les événements, les filtres utilisateur/date et l'absence de colonnes sensibles; parcours navigateur à vérifier par le binôme | Le binôme doit relire la liste blanche des actions et vérifier que seules les actions déclarées sont écrites, sans mot de passe, jeton, e-mail ni IP |
+| 5 | Assistant IA | Exécuter les tests de sécurité de la partie 1 et réparer les actions de réinitialisation absentes des routes | Scénarios CLI sur copie temporaire : expiration, usage unique, message uniforme, limitation par IP; middleware agent vérifié pour le journal et le statut; syntaxe PHP et diff propres | Parcours HTTP/navigateur à faire par le binôme; comparer les résultats après intégration sur sa machine |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

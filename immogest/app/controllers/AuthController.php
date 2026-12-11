@@ -75,6 +75,106 @@ class AuthController
         Flight::render('pages/login', ['titre' => 'Connexion']);
     }
 
+    public function showForgotPassword(): void
+    {
+        render('password_forgot', [
+            'titre' => 'Mot de passe oublié',
+            'message' => null,
+            'erreurs' => [],
+            'anciens' => [],
+        ]);
+    }
+
+    public function requestPasswordReset(): void
+    {
+        $email = $_POST['email'] ?? null;
+        $email = is_string($email) ? strtolower(trim($email)) : '';
+        $erreurs = [];
+        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 150) {
+            $erreurs['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+        if ($erreurs !== []) {
+            render('password_forgot', [
+                'titre' => 'Mot de passe oublié',
+                'message' => null,
+                'erreurs' => $erreurs,
+                'anciens' => ['email' => $email],
+            ], 422);
+            return;
+        }
+
+        $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? null, FILTER_VALIDATE_IP);
+        if ($ip === false) {
+            throw new RuntimeException('Adresse IP cliente indisponible.');
+        }
+        $modele = new PasswordResetModel();
+        if (!$modele->autoriserDemande($ip)) {
+            flash('erreur', 'Trop de demandes. Réessayez dans 15 minutes.');
+            Flight::redirect('/mot-de-passe-oublie', 303);
+            return;
+        }
+
+        // Réponse et redirection identiques, que le compte existe ou non.
+        $jeton = $modele->creerJeton($email);
+        if ($jeton !== null) {
+            EmailOutbox::envoyerLienReinitialisation($email, $jeton);
+        }
+        render('password_forgot', [
+            'titre' => 'Mot de passe oublié',
+            'message' => 'Si un compte correspond à cette adresse, un lien de réinitialisation a été préparé.',
+            'erreurs' => [],
+            'anciens' => [],
+        ]);
+    }
+
+    public function showResetPassword(): void
+    {
+        $jeton = $_GET['token'] ?? '';
+        $jeton = is_string($jeton) ? $jeton : '';
+        $valide = (new PasswordResetModel())->jetonValide($jeton);
+        render('password_reset', [
+            'titre' => 'Choisir un nouveau mot de passe',
+            'jeton' => $valide ? $jeton : '',
+            'erreurs' => $valide ? [] : ['jeton' => 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.'],
+        ], $valide ? 200 : 400);
+    }
+
+    public function resetPassword(): void
+    {
+        $jeton = $_POST['token'] ?? '';
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $confirmation = $_POST['confirmation'] ?? '';
+        $erreurs = [];
+        if (!is_string($jeton) || !(new PasswordResetModel())->jetonValide($jeton)) {
+            $erreurs['jeton'] = 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.';
+        } elseif (!is_string($motDePasse) || strlen($motDePasse) < 8 || strlen($motDePasse) > 72) {
+            $erreurs['mot_de_passe'] = 'Le mot de passe doit contenir entre 8 et 72 octets.';
+        } elseif (!is_string($confirmation) || $motDePasse !== $confirmation) {
+            $erreurs['confirmation'] = 'Les deux mots de passe ne correspondent pas.';
+        }
+
+        if ($erreurs !== []) {
+            render('password_reset', [
+                'titre' => 'Choisir un nouveau mot de passe',
+                'jeton' => $jeton,
+                'erreurs' => $erreurs,
+            ], 422);
+            return;
+        }
+
+        $hachage = password_hash($motDePasse, PASSWORD_DEFAULT);
+        if ($hachage === false || !(new PasswordResetModel())->reinitialiser($jeton, $hachage)) {
+            render('password_reset', [
+                'titre' => 'Choisir un nouveau mot de passe',
+                'jeton' => '',
+                'erreurs' => ['jeton' => 'Ce lien est invalide, expiré ou déjà utilisé. Demandez un nouveau lien.'],
+            ], 400);
+            return;
+        }
+        flash('succes', 'Votre mot de passe a été modifié. Vous pouvez vous connecter.');
+        Flight::redirect('/connexion', 303);
+    }
+
     public function login(): void
     {
         $email = $_POST['email'] ?? null;
