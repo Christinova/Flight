@@ -163,6 +163,13 @@ Flight::route('GET /admin/journal', [new AuditLogController(), 'index'])
 // ---------- Page 404 ----------
 
 Flight::map('notFound', function () {
+    $path = parse_url(Flight::request()->url, PHP_URL_PATH) ?? '/';
+
+    if ($path === '/api' || str_starts_with($path, '/api/')) {
+        Reponse::erreur('Route introuvable', 404);
+        return;
+    }
+
     render('404', ['titre' => 'Page introuvable'], 404);
 });
 

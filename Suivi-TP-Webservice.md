@@ -13,17 +13,17 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | Fait (branche `etape-1-webservice`, tag `v0`, connexion et page vérifiées) | | |
-| 1 | Isoler le modèle | Fait (SQL déjà isolé dans `OrderModel`; adaptation au modèle existant) | | |
-| 2 | Première route API v1 | Fait (liste et détail vérifiés) | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| 0 | Préparation | Fait (branche `etape-1-webservice`, tag `v0`, connexion et page vérifiées) | Non mesuré | `e509c87` (`v0`) |
+| 1 | Isoler le modèle | Fait (SQL déjà isolé dans `OrderModel`; adaptation au modèle existant) | Non mesuré | Déjà présent dans `v0` (`e509c87`) |
+| 2 | Première route API v1 | Fait (liste et détail vérifiés en JSON) | Non mesuré | `e335086` |
+| 3 | Codes HTTP et erreurs JSON | Fait (deux réponses 404 JSON vérifiées) | Non mesuré | À renseigner après commit |
+| 4 | POST, PUT, DELETE | À faire | — | — |
+| 5 | Validation et format d'erreur v1 | À faire | — | — |
+| 6 | Pourquoi versionner (exercice) | À faire | — | — |
+| 7 | Version 2 | À faire | — | — |
+| 8 | Dépréciation de la v1 | À faire | — | — |
+| 9 | Documentation | À faire | — | — |
+| 10 | Facultatif | À faire | — | — |
 
 ---
 
@@ -57,7 +57,15 @@ Corps : JSON valide, objet avec les propriétés de la commande et ses lignes.
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+Après connexion (session conservée dans $COOKIE) :
+curl -i -b "$COOKIE" http://127.0.0.1:8000/api/v1/commandes/99999
+HTTP 404, Content-Type: application/json
+{"erreur":"Commande introuvable"}
+
+curl -i http://127.0.0.1:8000/api/v1/inconnu
+HTTP 404, Content-Type: application/json
+{"erreur":"Route introuvable"}
+Les deux corps ont été décodés comme JSON valide.
 ```
 
 ### Partie 4 — POST / PUT / DELETE
