@@ -179,6 +179,19 @@ class CommandeControllerV1
     {
         // TODO : trouver la commande, répondre 200 avec l'objet
         //        ou 404 si elle n'existe pas (voir partie 3)
+
+        $orderId = (int) $id;
+        $userId = (int) $_SESSION['user']['id'];
+        $isAdmin = ($_SESSION['user']['role'] ?? '') === 'admin';
+        $commande = OrderModel::findById($orderId, $userId,$isAdmin);
+
+        if($commande === null){
+            Flight::json(['erreur' => 'Commande introuvable'], 404);
+            return;
+        }
+
+        $commande['lignes'] = OrderModel::getLines($orderId);
+        Flight::json($commande);
     }
 }
 ```

@@ -35,6 +35,20 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ```
 (commande + réponse)
+curl -i http://127.0.0.1:8000/api/v1/commandes
+
+HTTP/1.1 303 See Other
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 08:03:12 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: PHPSESSID=7bdmgkqmi67qomdo5aqqbtu240; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Location: /connexion
+Content-type: text/html; charset=UTF-8
+
 ```
 
 ### Partie 3 — 404 JSON
