@@ -16,7 +16,7 @@
 | 0 | Préparation | Fait (branche `etape-1-webservice`, tag `v0`, connexion et page vérifiées) | Non mesuré | `e509c87` (`v0`) |
 | 1 | Isoler le modèle | Fait (SQL déjà isolé dans `OrderModel`; adaptation au modèle existant) | Non mesuré | Déjà présent dans `v0` (`e509c87`) |
 | 2 | Première route API v1 | Fait (liste et détail vérifiés en JSON) | Non mesuré | `e335086` |
-| 3 | Codes HTTP et erreurs JSON | Fait (deux réponses 404 JSON vérifiées) | Non mesuré | À renseigner après commit |
+| 3 | Codes HTTP et erreurs JSON | Fait (deux réponses 404 JSON vérifiées) | Non mesuré | `6a7ea94` |
 | 4 | POST, PUT, DELETE | À faire | — | — |
 | 5 | Validation et format d'erreur v1 | À faire | — | — |
 | 6 | Pourquoi versionner (exercice) | À faire | — | — |

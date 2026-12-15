@@ -83,10 +83,10 @@ function render(string $vue, array $data = [], int $status = 200): void
     Flight::response()->status($status);
     extract($data);
     $titre = $titre ?? 'ImmoGest';
-    require __DIR__ . '/../views/include/header.php';
-    require __DIR__ . '/../views/include/flash.php';
-    require __DIR__ . "/../views/pages/$vue.php";
-    require __DIR__ . '/../views/include/footer.php';
+    require __DIR__ . '/../../storage/views/include/header.php';
+    require __DIR__ . '/../../storage/views/include/flash.php';
+    require __DIR__ . "/../../storage/views/pages/$vue.php";
+    require __DIR__ . '/../../storage/views/include/footer.php';
 }
 
 // Jeton CSRF stocké en session et inclus dans chaque formulaire POST.
