@@ -42,6 +42,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !csrfValide()) {
 Flight::path(__DIR__ . '/../app/models');
 Flight::path(__DIR__ . '/../app/controllers');
 Flight::path(__DIR__ . '/../app/middlewares');
+require __DIR__ . '/../app/api/routes.php';
 // Les détails techniques restent dans les journaux serveur, jamais dans la réponse publique.
 Flight::set('flight.debug', false);
 Flight::set('flight.log_errors', true);
